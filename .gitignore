@@ -1,4 +1,6 @@
 node_modules/
 dist/
 .commandcode/
+.cache/
+.superpowers/
 *.local
