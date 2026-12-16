@@ -108,12 +108,12 @@ legal | affiliation), `volatility` (static | slow | fast), `confidence` (0–100
 ("what would change my mind"), `created_at`. Status (open | supported | contested | retracted)
 and resolution are derived from the claim's Resolution rows; neither is stored on the claim.
 
-**Resolution** — `id`, `claim_id`, `outcome` (true | false), `rationale`, `decided_at`,
-`supersedes_id`. Append-only: a resolution is never edited or deleted, only superseded. The
-latest non-superseded row is the claim's outcome. This exists because calibration that can be
-retroactively improved by re-marking old misses is exactly the flattering scoreboard the
-anti-goals reject. Dropping a claim from calibration means marking it `retracted`, which is
-itself a recorded decision.
+**Resolution** — `id`, `claim_id`, `kind` (outcome | retraction), `outcome` (true | false, null
+for a retraction), `rationale`, `decided_at`, `supersedes_id`. Append-only: a resolution is never
+edited or deleted, only superseded. The latest non-superseded row is the claim's outcome. This
+exists because calibration that can be retroactively improved by re-marking old misses is exactly
+the flattering scoreboard the anti-goals reject. Dropping a claim from calibration means recording
+a `retraction` resolution, which is itself an auditable decision.
 
 **Source** — `id`, `url`, `publisher`, `author`, `published_at`, `retrieved_at`,
 `archive_url`, `tier` (primary | secondary | press_release | social | self_published),
