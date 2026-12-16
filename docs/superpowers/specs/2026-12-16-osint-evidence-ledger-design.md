@@ -97,7 +97,7 @@ saved without a source) rather than policies written in a README.
 
 ## Domain model
 
-Five stored entities, plus derived state that is never persisted.
+Seven stored entities, plus derived state that is never persisted.
 
 **Subject** — `id`, `kind` (company | organization | politician | government_body), `name`,
 `aliases[]`, `identifiers` (free-form key→value: ticker, FEC committee id, OpenCorporates id),
@@ -105,19 +105,36 @@ Five stored entities, plus derived state that is never persisted.
 
 **Claim** — `id`, `subject_id`, `text`, `dimension` (political | financial | behavioral |
 legal | affiliation), `volatility` (static | slow | fast), `confidence` (0–100), `falsifier`
-("what would change my mind"), `status` (open | supported | contested | resolved_true |
-resolved_false | retracted), `created_at`, `resolved_at`, `review_due`.
+("what would change my mind"), `created_at`. Status (open | supported | contested | retracted)
+and resolution are derived from the claim's Resolution rows; neither is stored on the claim.
+
+**Resolution** — `id`, `claim_id`, `outcome` (true | false), `rationale`, `decided_at`,
+`supersedes_id`. Append-only: a resolution is never edited or deleted, only superseded. The
+latest non-superseded row is the claim's outcome. This exists because calibration that can be
+retroactively improved by re-marking old misses is exactly the flattering scoreboard the
+anti-goals reject. Dropping a claim from calibration means marking it `retracted`, which is
+itself a recorded decision.
 
 **Source** — `id`, `url`, `publisher`, `author`, `published_at`, `retrieved_at`,
 `archive_url`, `tier` (primary | secondary | press_release | social | self_published),
-`origin_key`, `notes`.
+`origin_key`, `notes`. `origin_key` identifies the underlying story or event behind this
+particular article — not the outlet. It is prefilled from the publisher's registrable domain,
+is editable, and offers existing keys as a picker plus a "same story as…" shortcut, so two
+outlets reprinting one wire story can be pointed at one origin in a click. The single-origin
+rule below is only as good as this field.
 
 **EvidenceLink** — `id`, `claim_id`, `source_id`, `excerpt`, `relation` (supports |
 contradicts), `strength` (direct | corroborating | circumstantial). The excerpt is required:
 it is the proof the source actually says the thing.
 
 **DrillState** — `card_key`, `box` (Leitner 1–5), `due_at`, `last_result`. Card *content* is
-generated from claims; only the schedule is stored.
+generated from the dossier; only the schedule is stored, and `due_at` is the single scheduling
+authority — there is no `review_due` on the claim. `card_key` is built only from stable ids,
+never from text or flag state, so editing a claim does not reset its progress:
+`claim:<claim_id>:evidence`, `claim:<claim_id>:source-tier`, `subject:<subject_id>:single-origin`.
+
+**Attempt** — `id`, `pack_id`, `pack_claim_id`, `verdict` (real | fake), `correct`, `at`.
+Red-team history must survive across sessions or the accuracy criterion means nothing.
 
 Derived, recomputed on read (never written to the database, so it can never go stale):
 audit flags, calibration statistics, drill cards, and brief contents.
@@ -144,10 +161,12 @@ bug silently produces wrong intelligence, so it gets tests before UI.
 
 ## Calibration
 
-`resolved_at` on a claim plus its `confidence` and outcome gives a Brier score:
-`(confidence/100 − outcome)²`, where outcome is 1 for `resolved_true`, 0 for `resolved_false`.
-The UI shows a mean Brier score plus a bucket table ("claims at 70–79% confidence: right 61% of
-the time, n=18"). The bucket table is the useful part; the mean is a single headline number.
+The latest Resolution plus the claim's `confidence` gives a Brier score:
+`(confidence/100 − outcome)²`, where outcome is 1 for `true` and 0 for `false`. Superseded
+resolutions are kept but not scored again; retracted claims are excluded entirely. The UI shows
+a mean Brier score, a bucket table ("claims at 70–79% confidence: right 61% of the time, n=18"),
+and every revised resolution flagged as revised. The bucket table is the useful part; the mean
+is a headline number.
 
 ## Retention
 
@@ -158,7 +177,9 @@ Drill cards are generated from the dossier, so review needs no extra authoring:
 - "What tier is this source, and what would corroborate it?" → answer from the source record.
 
 Scheduling is Leitner boxes (5 boxes, correct promotes, wrong returns to box 1). Deliberately
-not SM-2: the card volume is small and the tuning cost is not worth it.
+not SM-2: the card volume is small and the tuning cost is not worth it. Set-level cards (the
+single-origin question) are keyed to the subject, so they are one card per subject regardless of
+how many claims it holds.
 
 ## Red-team mode
 
@@ -168,8 +189,13 @@ explanation of the tell. The user marks each claim real or fake; the app reveals
 the tell.
 
 Packs are content, not code, so they can be authored, contributed, and grown without touching
-the app. Fake claims use synthetic publishers and dead URLs. Missed claims can be turned into
-drill cards, which ties practice to retention.
+the app. Bundled packs live in `public/packs/*.json` and are fetched at startup; other packs are
+loaded through a file picker. The JSON shape is documented and stable; there is no in-app
+authoring in build one. Fake claims use synthetic publishers and dead URLs. Missed claims can be
+turned into drill cards, which ties practice to retention.
+
+The app ships with a starter pack of roughly 25 claims covering every tell below. That pack is a
+writing task in the plan, not an afterthought — the mode is worthless empty.
 
 Pack authors should cover the usual tells: a citation that does not contain the claim, a date
 that makes the claim impossible, circular sourcing, a plausible-but-uncited statistic, a real
@@ -186,8 +212,20 @@ Per subject, a Markdown document:
 - A **Gaps** section listing dimensions with no primary-tier evidence. Absence is intelligence.
 - An **Open questions** section: the falsifiers of unresolved claims.
 
-Written to `briefs/YYYY-MM-DD-<subject-slug>.md` and committed. This is the field-log pattern:
-the app is the instrument, the repo is the notebook.
+Export is a browser download named `YYYY-MM-DD-<subject-slug>.md`. The author reads it, drops it
+into `briefs/`, and commits. The app cannot write into the repo because there is no server, and
+that limit is kept rather than engineered around: a brief should pass under a human eye before it
+enters the record. File System Access API auto-save is a possible later enhancement, not part of
+build one.
+
+## The leanings view
+
+The view groups a subject's claims by dimension, with each claim's evidence and flags inline. It
+computes no lean, score, or verdict. A computed verdict would be the app asserting a conclusion
+the author never reached — the exact failure the anti-goals name — and any weighting scheme for
+tier, link strength, confidence, and contradictions would be an opinion dressed as arithmetic.
+The judgment stays with the author. The app's contribution is that the judgment cannot be made
+lazily, because the evidence and the gaps are always on screen.
 
 ## Architecture and stack
 
@@ -229,3 +267,22 @@ The auto-profiler would have produced a more impressive demo on day one, but the
 makes someone good at this work is doing the judging, and that is the one input it removes. The
 assisted-capture version gets the leverage without removing the human, which is why it is the
 phase-two target rather than a rejected idea.
+
+## Decisions taken during design review
+
+A fresh reviewer read this document cold and found six places where a builder would have had to
+guess. Each is settled above; recorded here so the reasoning is visible.
+
+1. **Brief export is a download, committed by hand.** Keeps the no-server promise. A human reads
+   the brief before it becomes part of the record.
+2. **`origin_key` is a property of the article's underlying story, prefilled and editable,** with a
+   "same story as…" shortcut. Auto-deriving it from the domain would make the single-origin flag
+   never fire, which is worse than not having the flag.
+3. **Red-team history is a seventh table**, packs are fetched from `public/packs/` or imported, and
+   a starter pack is in scope. Without persisted attempts, "80% accuracy" is unmeasurable.
+4. **`card_key` uses stable ids only, and `due_at` is the sole schedule.** Keying on text or flag
+   state would silently reset schedules whenever the ledger changed.
+5. **The leanings view computes nothing.** Grouping and inline evidence only — see above.
+6. **Resolutions are append-only records with a required rationale.** A mutable status field would
+   let the author improve past calibration after the fact, which is the flattering scoreboard the
+   design explicitly rejects.
