@@ -510,24 +510,24 @@ UI tasks are verified by hand and by `npm run typecheck` / `npm run build`; the 
 - Consumes: `listSubjects`, `createSubject` from Task 1.
 - Produces: `<App/>` with `view: { kind: 'list' } | { kind: 'dossier'; subjectId: string }`, and `<SubjectList onOpen={(id: string) => void} />`.
 
-- [ ] **Step 1: Implement `src/ui/App.tsx`**
+- [x] **Step 1: Implement `src/ui/App.tsx`**
 
 Header with app name, "Export workspace" and "Import workspace" buttons (wired in Task 9's export work; render disabled placeholders here), and the view switch. `list` renders `SubjectList`, `dossier` renders `DossierView` (stub that shows the subject name and a Back button until Task 9).
 
-- [ ] **Step 2: Implement `src/ui/SubjectList.tsx`**
+- [x] **Step 2: Implement `src/ui/SubjectList.tsx`**
 
 Lists subjects by name with `kind` and claim count; a create form with name, kind select (the four `SubjectKind` values only), aliases (comma-separated), identifiers (`key=value`, comma-separated), and a required one-line scope note. Submitting calls `createSubject` and reloads the list. No subject can be created without a scope note — it is the public-interest record the spec requires.
 
-- [ ] **Step 3: Implement `src/index.css`**
+- [x] **Step 3: Implement `src/index.css`**
 
 Design tokens as CSS custom properties, system font stack, one accent colour, readable measure for prose. No UI framework.
 
-- [ ] **Step 4: Verify by hand**
+- [x] **Step 4: Verify by hand**
 
 Run: `npm run dev`, open the app.
 Expected: create a subject with a scope note; it appears in the list with `company` and `0 claims`; clearing the scope note blocks submission; the dossier view opens and goes back.
 
-- [ ] **Step 5: Build check and commit**
+- [x] **Step 5: Build check and commit**
 
 Run: `npm run typecheck && npm run build`
 Expected: clean build.
