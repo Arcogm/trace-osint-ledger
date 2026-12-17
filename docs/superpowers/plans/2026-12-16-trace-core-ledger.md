@@ -388,7 +388,7 @@ git commit -m "feat: Brier calibration with confidence buckets"
 - Consumes: `Dossier`, `AuditFlag`; `resolveStatus` from Task 2.
 - Produces: `renderBrief(input: { dossier: Dossier; flags: Map<string, AuditFlag[]>; generatedOn: string }): string`, `briefFilename(subject: Subject, now: Date): string`.
 
-- [ ] **Step 1: Write `src/domain/brief.test.ts` (failing)**
+- [x] **Step 1: Write `src/domain/brief.test.ts` (failing)**
 
 ```ts
 it('starts with the subject name as an h1 and the subject facts')
@@ -435,21 +435,21 @@ Generated 2026-12-16.
 
 Omit `- Aliases`, `- Identifiers`, `- archived` lines when empty. When there are no gaps write `- None.`; same for open questions.
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/domain/brief.test.ts`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement `src/domain/brief.ts`**
+- [x] **Step 3: Implement `src/domain/brief.ts`**
 
 Build the string by pushing lines in the pinned order. Section order is the fixed `Dimension` order, not the dossier's insertion order. `generatedOn` is passed in, never read from the clock.
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npx vitest run src/domain/brief.test.ts` and `npm run typecheck`
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/domain/brief.ts src/domain/brief.test.ts
