@@ -548,20 +548,20 @@ git commit -m "feat: app shell and subject list with public-interest scope note"
 - Consumes: `createClaim`, `createSource`, `createEvidence`, `loadDossier` from Task 1; `SourceTier`, `Dimension`, `Volatility` types.
 - Produces: `<ClaimEntry subjectId={string} onSaved={() => void} />`, `useDossier(subjectId: string): { dossier: Dossier | null; reload: () => void }`.
 
-- [ ] **Step 1: Implement `useDossier`**
+- [x] **Step 1: Implement `useDossier`**
 
 Loads one dossier and exposes a `reload`. Re-reads whenever `subjectId` changes.
 
-- [ ] **Step 2: Implement `src/ui/ClaimEntry.tsx`**
+- [x] **Step 2: Implement `src/ui/ClaimEntry.tsx`**
 
 One claim block: text area, dimension select, volatility select, confidence number input 0–100, falsifier input, then repeatable evidence rows (url, publisher, tier select, origin key, published date, archive url, excerpt textarea, relation select, strength select). `originKey` prefills from the registrable domain of the typed URL and stays editable. "Save claim" creates the claim, one `Source` per row, and the links, in that order; then clears the claim fields but keeps the subject and the last-used tier for the next claim. Disable save when text is blank, falsifier is blank, or no row has a non-empty excerpt after trimming.
 
-- [ ] **Step 3: Verify by hand**
+- [x] **Step 3: Verify by hand**
 
 Run: `npm run dev`.
 Expected: add a claim with two evidence rows from different publishers but the same origin key; both rows save; adding a row with an empty excerpt keeps Save disabled; the form clears for the next claim without losing the subject.
 
-- [ ] **Step 4: Build check and commit**
+- [x] **Step 4: Build check and commit**
 
 Run: `npm run typecheck && npm run build`
 
