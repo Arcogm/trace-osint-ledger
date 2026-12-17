@@ -286,7 +286,7 @@ This is the product. Every rule gets a test before any body is written.
 - Consumes: `Claim`, `EvidenceLink`, `Source`, `Resolution`, `Dossier`, `FlagCode`, `Severity`; `resolveStatus` from Task 2.
 - Produces: `AuditFlag { code: FlagCode; severity: Severity; message: string }`, `auditClaim(input: { claim: Claim; evidence: EvidenceLink[]; sources: Source[]; resolutions: Resolution[]; now: Date }): AuditFlag[]`, `auditDossier(d: Dossier, now: Date): Map<string, AuditFlag[]>`.
 
-- [ ] **Step 1: Write `src/domain/audit.test.ts` (failing)**
+- [x] **Step 1: Write `src/domain/audit.test.ts` (failing)**
 
 Test names and assertions:
 
@@ -312,21 +312,21 @@ it('auditDossier maps every claim id to its own flags')
 
 `codes(flags)` helper returns `flags.map(f => f.code)`. Use a fixed `now = new Date('2026-12-16T00:00:00Z')`.
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/domain/audit.test.ts`
 Expected: FAIL — cannot resolve `./audit`.
 
-- [ ] **Step 3: Implement `src/domain/audit.ts`**
+- [x] **Step 3: Implement `src/domain/audit.ts`**
 
 Rules, in output order: `unsupported` (error, zero links — and return early), `unexcerpted` (error, any trimmed-empty excerpt), `single-origin` (warning, distinct `originKey` < 2), `tier-weak` (warning, no link at `primary`/`secondary`), `stale` (warning, best source older than the window — fast 90 days, slow 730, static never — using strict `>`; when no source has `publishedAt`, treat freshness as unknown and raise `stale`), `contradicted` (warning, both relations present and no resolution), `overconfident` (note, `confidence >= 80` with any warning present, or `confidence >= 90` with fewer than two distinct origins). Raise `overconfident` only if the claim has ≥1 link. Messages are one sentence, human-readable; tests assert codes and severities only.
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npx vitest run src/domain/audit.test.ts` and `npm run typecheck`
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/domain/audit.ts src/domain/audit.test.ts
