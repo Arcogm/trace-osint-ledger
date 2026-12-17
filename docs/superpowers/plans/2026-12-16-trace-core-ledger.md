@@ -344,7 +344,7 @@ git commit -m "feat: audit rules for unsupported, single-origin, tier, staleness
 - Consumes: `Claim`, `Resolution`; `latestResolution` from Task 2.
 - Produces: `CalibrationBucket { lower: number; upper: number; n: number; hitRate: number }`, `CalibrationStats { scored: number; meanBrier: number; buckets: CalibrationBucket[]; revisedCount: number }`, `calibrate(claims: Claim[], resolutions: Resolution[]): CalibrationStats`.
 
-- [ ] **Step 1: Write `src/domain/calibration.test.ts` (failing)**
+- [x] **Step 1: Write `src/domain/calibration.test.ts` (failing)**
 
 ```ts
 it('scores a single true resolution at 75 confidence as 0.0625')      // meanBrier
@@ -356,21 +356,21 @@ it('returns zeroed stats for an empty ledger')                          // score
 it('computes hitRate per bucket')
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/domain/calibration.test.ts`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement `src/domain/calibration.ts`**
+- [x] **Step 3: Implement `src/domain/calibration.ts`**
 
 Ten buckets: lower inclusive, upper exclusive, the last one `[90, 100]`. Brier per claim is `(confidence/100 - (outcome ? 1 : 0)) ** 2`. `meanBrier` is the mean over scored claims; round to 4 decimals to keep tests stable. `hitRate` is `true outcomes / n`, 0 when `n` is 0.
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npx vitest run src/domain/calibration.test.ts` and `npm run typecheck`
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/domain/calibration.ts src/domain/calibration.test.ts
