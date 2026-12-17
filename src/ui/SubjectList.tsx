@@ -24,7 +24,13 @@ function parseIdentifiers(raw: string): Record<string, string> {
   return identifiers;
 }
 
-export default function SubjectList({ onOpen }: { onOpen: (id: string) => void }) {
+export default function SubjectList({
+  onOpen,
+  refreshKey = 0,
+}: {
+  onOpen: (id: string) => void;
+  refreshKey?: number;
+}) {
   const [items, setItems] = useState<SubjectItem[]>([]);
   const [name, setName] = useState('');
   const [kind, setKind] = useState<SubjectKind>('company');
@@ -49,7 +55,7 @@ export default function SubjectList({ onOpen }: { onOpen: (id: string) => void }
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [refreshKey]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

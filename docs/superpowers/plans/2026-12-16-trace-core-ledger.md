@@ -581,24 +581,24 @@ git commit -m "feat: batch claim and evidence entry"
 - Consumes: `useDossier`, `auditDossier` (Task 3), `calibrate` (Task 4), `renderBrief` / `briefFilename` (Task 5), `exportWorkspace` / `importWorkspace` (Task 6).
 - Produces: `<DossierView subjectId={string} onBack={() => void} />`, `<CalibrationPanel claims={Claim[]} resolutions={Resolution[]} />`.
 
-- [ ] **Step 1: Implement `src/ui/DossierView.tsx`**
+- [x] **Step 1: Implement `src/ui/DossierView.tsx`**
 
 Groups claims under the five dimension headings (fixed order, empty dimensions shown as "No claims yet"). Each claim shows text, `Confidence: N · status`, its evidence links (tier, publisher, date or "undated", excerpt, relation), and its flags with severity styling: errors red, warnings amber, notes neutral. No summary sentence, score, or verdict anywhere — the spec's leanings view computes nothing. An "Export brief" button calls `renderBrief` and downloads the result via a `Blob` + object URL named by `briefFilename(subject, new Date())`, and displays a one-line reminder to review and commit it under `briefs/`.
 
-- [ ] **Step 2: Implement `src/ui/CalibrationPanel.tsx`**
+- [x] **Step 2: Implement `src/ui/CalibrationPanel.tsx`**
 
 Mean Brier score to three decimals, `scored` count, `revisedCount` when non-zero, and a bucket table of every bucket with `n > 0`. Label it "When you said X%, you were right Y% of the time". No hiding of bad numbers; if the mean is worse than 0.25, show it plainly.
 
-- [ ] **Step 3: Wire workspace export/import in `App.tsx`**
+- [x] **Step 3: Wire workspace export/import in `App.tsx`**
 
 Export downloads `trace-workspace-YYYY-MM-DD.json` from `serializeWorkspace(await exportWorkspace())`. Import reads a chosen file, calls `parseWorkspace` then `importWorkspace`, and surfaces the thrown message verbatim on failure.
 
-- [ ] **Step 4: Verify by hand**
+- [x] **Step 4: Verify by hand**
 
 Run: `npm run dev`.
 Expected: a claim with two same-origin links and 85 confidence shows `single-origin` and `overconfident`; resolving it updates the status and the calibration table; Export brief produces a Markdown file whose Gaps section lists the empty dimensions; workspace export followed by import round-trips without duplicates.
 
-- [ ] **Step 5: Build check and commit**
+- [x] **Step 5: Build check and commit**
 
 Run: `npm run typecheck && npm run build`
 

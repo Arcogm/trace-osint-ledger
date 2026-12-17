@@ -1,56 +1,109 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { exportWorkspace, importWorkspace } from '../db/repos';
+import { parseWorkspace, serializeWorkspace } from '../domain/workspace';
+import DossierView from './DossierView';
 import SubjectList from './SubjectList';
-import { getSubject } from '../db/repos';
-import type { Subject } from '../domain/types';
 
 type View = { kind: 'list' } | { kind: 'dossier'; subjectId: string };
 
+function downloadFile(filename: string, content: string, type: string) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
 export default function App() {
   const [view, setView] = useState<View>({ kind: 'list' });
+  const [listRefresh, setListRefresh] = useState(0);
+  const [workspaceError, setWorkspaceError] = useState<string | null>(null);
+  const [workspaceNotice, setWorkspaceNotice] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleExportWorkspace() {
+    setWorkspaceError(null);
+    setWorkspaceNotice(null);
+    try {
+      const workspace = await exportWorkspace();
+      const date = new Date().toISOString().slice(0, 10);
+      downloadFile(
+        `trace-workspace-${date}.json`,
+        serializeWorkspace(workspace),
+        'application/json',
+      );
+    } catch (err) {
+      setWorkspaceError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleImportFile(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) {
+      input.value = '';
+      return;
+    }
+
+    setWorkspaceError(null);
+    setWorkspaceNotice(null);
+    try {
+      const text = await file.text();
+      const workspace = parseWorkspace(text);
+      await importWorkspace(workspace);
+      setView({ kind: 'list' });
+      setListRefresh((count) => count + 1);
+      setWorkspaceNotice('Workspace imported.');
+    } catch (err) {
+      setWorkspaceError(err instanceof Error ? err.message : String(err));
+    } finally {
+      input.value = '';
+    }
+  }
 
   return (
     <div className="app">
       <header className="app-header">
         <h1>Trace</h1>
         <div className="header-actions">
-          <button type="button" disabled>
+          <button type="button" onClick={() => void handleExportWorkspace()}>
             Export workspace
           </button>
-          <button type="button" disabled>
+          <button type="button" onClick={() => fileInputRef.current?.click()}>
             Import workspace
           </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={(event) => void handleImportFile(event)}
+            style={{ display: 'none' }}
+            aria-label="Workspace file"
+          />
         </div>
       </header>
+      {workspaceError ? (
+        <p className="error" role="alert" style={{ padding: 'var(--space-3) var(--space-5) 0' }}>
+          {workspaceError}
+        </p>
+      ) : null}
+      {workspaceNotice ? (
+        <p className="muted" role="status" style={{ padding: 'var(--space-3) var(--space-5) 0' }}>
+          {workspaceNotice}
+        </p>
+      ) : null}
       {view.kind === 'list' ? (
-        <SubjectList onOpen={(subjectId) => setView({ kind: 'dossier', subjectId })} />
+        <SubjectList
+          refreshKey={listRefresh}
+          onOpen={(subjectId) => setView({ kind: 'dossier', subjectId })}
+        />
       ) : (
-        <DossierStub subjectId={view.subjectId} onBack={() => setView({ kind: 'list' })} />
+        <DossierView subjectId={view.subjectId} onBack={() => setView({ kind: 'list' })} />
       )}
     </div>
-  );
-}
-
-function DossierStub({ subjectId, onBack }: { subjectId: string; onBack: () => void }) {
-  const [subject, setSubject] = useState<Subject | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    getSubject(subjectId).then((found) => {
-      if (active) setSubject(found ?? null);
-    });
-    return () => {
-      active = false;
-    };
-  }, [subjectId]);
-
-  return (
-    <main className="app-main">
-      <div className="dossier-header">
-        <button type="button" onClick={onBack}>
-          Back
-        </button>
-        <h2>{subject ? subject.name : 'Subject'}</h2>
-      </div>
-    </main>
   );
 }
