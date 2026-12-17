@@ -229,7 +229,7 @@ git commit -m "feat: project scaffold, domain types, and Dexie data layer"
 - Consumes: `Resolution`, `EvidenceLink` from Task 1.
 - Produces: `ClaimStatus`, `latestResolution(resolutions: Resolution[]): Resolution | null`, `resolveStatus(claimId: string, evidence: EvidenceLink[], resolutions: Resolution[]): ClaimStatus`.
 
-- [ ] **Step 1: Write `src/domain/status.test.ts` (failing)**
+- [x] **Step 1: Write `src/domain/status.test.ts` (failing)**
 
 ```ts
 // helper: res(id, {kind='outcome', outcome=true, supersedesId=null})
@@ -246,12 +246,12 @@ it('returns resolved_true and resolved_false from the latest outcome', () => { .
 
 Each assertion is a `expect(resolveStatus(...)).toBe('...')` against the exported `ClaimStatus` union.
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/domain/status.test.ts`
 Expected: FAIL — cannot resolve `./status`.
 
-- [ ] **Step 3: Implement `src/domain/status.ts`**
+- [x] **Step 3: Implement `src/domain/status.ts`**
 
 ```ts
 export type ClaimStatus = 'open' | 'supported' | 'contested' | 'retracted' | 'resolved_true' | 'resolved_false';
@@ -261,12 +261,12 @@ export function resolveStatus(claimId: string, evidence: EvidenceLink[], resolut
 
 Precedence: a latest resolution wins over evidence (retraction → `retracted`, outcome → `resolved_true`/`resolved_false`). Without a resolution: any `contradicts` link → `contested`; else any `supports` → `supported`; else `open`. A superseded resolution is identified by being named in another resolution's `supersedesId`.
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npx vitest run src/domain/status.test.ts` and `npm run typecheck`
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/domain/status.ts src/domain/status.test.ts
