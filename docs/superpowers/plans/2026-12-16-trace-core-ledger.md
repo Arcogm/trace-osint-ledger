@@ -467,7 +467,7 @@ git commit -m "feat: Markdown brief rendering and filename"
 - Consumes: all entity types.
 - Produces: `Workspace { version: 1; exportedAt: string; subjects: Subject[]; claims: Claim[]; sources: Source[]; evidence: EvidenceLink[]; resolutions: Resolution[] }`, `parseWorkspace(text: string): Workspace`, `serializeWorkspace(w: Workspace): string`, and in `repos.ts`: `exportWorkspace(): Promise<Workspace>`, `importWorkspace(w: Workspace): Promise<void>`.
 
-- [ ] **Step 1: Write `src/domain/workspace.test.ts` (failing)**
+- [x] **Step 1: Write `src/domain/workspace.test.ts` (failing)**
 
 ```ts
 it('round-trips a workspace through serialize and parse')
@@ -476,21 +476,21 @@ it('throws "malformed workspace" when a table is missing')
 it('throws "malformed workspace" for invalid JSON')
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/domain/workspace.test.ts`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement `src/domain/workspace.ts`, then the two repository functions**
+- [x] **Step 3: Implement `src/domain/workspace.ts`, then the two repository functions**
 
 `parseWorkspace` validates `version === 1` and that all six keys are arrays, throwing `new Error('unsupported workspace version')` or `new Error('malformed workspace')`. `importWorkspace` replaces the contents of all five tables in one Dexie transaction.
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npm test` and `npm run typecheck`
 Expected: all suites pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/domain/workspace.ts src/domain/workspace.test.ts src/db/repos.ts
