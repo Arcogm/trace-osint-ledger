@@ -33,3 +33,20 @@ export interface Dossier {
   subject: Subject; claims: Claim[]; evidence: EvidenceLink[];
   sources: Source[]; resolutions: Resolution[];
 }
+export type DrillBox = 1 | 2 | 3 | 4 | 5;
+export type DrillResult = 'correct' | 'wrong';
+export type Verdict = 'real' | 'fake';
+export interface DrillState {
+  cardKey: string;
+  box: DrillBox;
+  dueAt: string;
+  lastResult: DrillResult;
+}
+export interface Attempt {
+  id: string;
+  packId: string;
+  packClaimId: string;
+  verdict: Verdict;
+  correct: boolean;
+  at: string;
+}

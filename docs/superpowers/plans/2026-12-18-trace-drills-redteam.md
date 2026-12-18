@@ -135,7 +135,7 @@ export function nextDrillState(
 - `dueCards` preserves input order. A card is due when it has no state or `new Date(state.dueAt).getTime() <= now.getTime()`.
 - `nextDrillState`: base box is `current?.box ?? 1`; correct → `Math.min(5, base + 1)`, wrong → `1`; `dueAt` is `new Date(now.getTime() + BOX_INTERVAL_DAYS[box] * 86_400_000).toISOString()`; returns `{ cardKey, box, dueAt, lastResult: result }`.
 
-- [ ] **Step 1: Write `src/domain/drill.test.ts` (failing)**
+- [x] **Step 1: Write `src/domain/drill.test.ts` (failing)**
 
 Tests (fixed `now = new Date('2026-12-18T00:00:00Z')`; helper `day(n)` adds `n * 86_400_000` ms):
 
@@ -154,21 +154,21 @@ it('caps promotion at box 5 and resets a wrong box 4 answer to box 1')
 
 Assert the pinned prompt and answer strings for one evidence, source-tier, and single-origin card. The single-origin fixture has: one open claim with one supporting link sharing an origin key (included), one resolved claim with the same shape (excluded), and one claim with two distinct origins (not a flag).
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/domain/drill.test.ts`
 Expected: FAIL — cannot resolve `./drill` (and missing new types).
 
-- [ ] **Step 3: Implement `src/domain/types.ts` additions and `src/domain/drill.ts`**
+- [x] **Step 3: Implement `src/domain/types.ts` additions and `src/domain/drill.ts`**
 
 Use `auditDossier` and `resolveStatus` from `./audit` and `./status` for the single-origin card; do not re-implement flag rules. No I/O, no `Date.now()`.
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npx vitest run src/domain/drill.test.ts` and `npm run typecheck`
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/domain/types.ts src/domain/drill.ts src/domain/drill.test.ts
