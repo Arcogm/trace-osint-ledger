@@ -134,3 +134,75 @@ it('deletes a subject its claim and subject drill states but keeps pack states, 
   expect(remainingKeys).toEqual([packKey, unrelatedKey].sort());
   expect(await repos.listAttempts()).toEqual([attempt]);
 });
+
+it('exports and imports drill states and attempts through workspace v2', async () => {
+  const subject = await addSubject('Acme');
+  const claimId = await addClaim(subject.id, 'Acme funds the PAC');
+  const source = await repos.createSource({
+    url: 'https://example.invalid/filing',
+    publisher: 'Example Filing Office',
+    author: null,
+    publishedAt: '2026-01-01',
+    archiveUrl: null,
+    tier: 'primary',
+    originKey: 'example.invalid',
+    notes: null,
+  });
+  const evidence = await repos.createEvidence({
+    claimId,
+    sourceId: source.id,
+    excerpt: 'Acme paid the PAC',
+    relation: 'supports',
+    strength: 'direct',
+  });
+  const resolution = await repos.createResolution({
+    claimId,
+    kind: 'outcome',
+    outcome: true,
+    rationale: 'confirmed',
+    supersedesId: null,
+  });
+  const drillState = state(`claim:${claimId}:evidence`, 2);
+  await repos.saveDrillState(drillState);
+  const attempt = await repos.createAttempt({
+    packId: 'starter',
+    packClaimId: 'starter-01',
+    verdict: 'fake',
+    correct: false,
+  });
+
+  const exported = await repos.exportWorkspace();
+  expect(exported.version).toBe(2);
+  expect(exported.subjects).toEqual([subject]);
+  expect(exported.claims).toHaveLength(1);
+  expect(exported.sources).toEqual([source]);
+  expect(exported.evidence).toEqual([evidence]);
+  expect(exported.resolutions).toEqual([resolution]);
+  expect(exported.drillStates).toEqual([drillState]);
+  expect(exported.attempts).toEqual([attempt]);
+
+  await db.subjects.clear();
+  await db.claims.clear();
+  await db.sources.clear();
+  await db.evidence.clear();
+  await db.resolutions.clear();
+  await db.drillStates.clear();
+  await db.attempts.clear();
+  await repos.saveDrillState(state('stale:key'));
+  await repos.createAttempt({
+    packId: 'other',
+    packClaimId: 'x',
+    verdict: 'real',
+    correct: true,
+  });
+
+  await repos.importWorkspace(exported);
+
+  expect(await db.subjects.toArray()).toEqual([subject]);
+  expect(await db.claims.toArray()).toEqual(exported.claims);
+  expect(await db.sources.toArray()).toEqual([source]);
+  expect(await db.evidence.toArray()).toEqual([evidence]);
+  expect(await db.resolutions.toArray()).toEqual([resolution]);
+  expect(await repos.listDrillStates()).toEqual([drillState]);
+  expect(await repos.listAttempts()).toEqual([attempt]);
+});

@@ -3,7 +3,7 @@ import type { Workspace } from './workspace';
 import { parseWorkspace, serializeWorkspace } from './workspace';
 
 const workspace = (): Workspace => ({
-  version: 1,
+  version: 2,
   exportedAt: '2026-12-16T00:00:00.000Z',
   subjects: [
     {
@@ -63,20 +63,66 @@ const workspace = (): Workspace => ({
       supersedesId: null,
     },
   ],
+  drillStates: [
+    {
+      cardKey: 'claim:c1:evidence',
+      box: 2,
+      dueAt: '2026-12-19T00:00:00.000Z',
+      lastResult: 'correct',
+    },
+  ],
+  attempts: [
+    {
+      id: 'a1',
+      packId: 'starter',
+      packClaimId: 'starter-01',
+      verdict: 'fake',
+      correct: true,
+      at: '2026-12-17T00:00:00.000Z',
+    },
+  ],
 });
 
-it('round-trips a workspace through serialize and parse', () => {
+const v1Workspace = () => {
+  const w = workspace();
+  return {
+    version: 1,
+    exportedAt: w.exportedAt,
+    subjects: w.subjects,
+    claims: w.claims,
+    sources: w.sources,
+    evidence: w.evidence,
+    resolutions: w.resolutions,
+  };
+};
+
+it('round-trips a version 2 workspace including drill states and attempts', () => {
   const w = workspace();
   expect(parseWorkspace(serializeWorkspace(w))).toEqual(w);
 });
 
-it('throws "unsupported workspace version" for a version of 2', () => {
-  const text = JSON.stringify({ ...workspace(), version: 2 });
+it('upgrades a version 1 workspace to version 2 with empty drillStates and attempts', () => {
+  const v1 = v1Workspace();
+  expect(parseWorkspace(JSON.stringify(v1))).toEqual({
+    ...v1,
+    version: 2,
+    drillStates: [],
+    attempts: [],
+  });
+});
+
+it('throws "unsupported workspace version" for a version of 3', () => {
+  const text = JSON.stringify({ ...workspace(), version: 3 });
   expect(() => parseWorkspace(text)).toThrow('unsupported workspace version');
 });
 
-it('throws "malformed workspace" when a table is missing', () => {
-  const { claims: _claims, ...rest } = workspace();
+it('throws "malformed workspace" when a v2 table is missing', () => {
+  const { attempts: _attempts, ...rest } = workspace();
+  expect(() => parseWorkspace(JSON.stringify(rest))).toThrow('malformed workspace');
+});
+
+it('throws "malformed workspace" when a v1 core table is missing', () => {
+  const { claims: _claims, ...rest } = v1Workspace();
   expect(() => parseWorkspace(JSON.stringify(rest))).toThrow('malformed workspace');
 });
 

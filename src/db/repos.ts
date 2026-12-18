@@ -127,28 +127,56 @@ export async function deleteSubject(subjectId: string): Promise<void> {
 }
 
 export async function exportWorkspace(): Promise<Workspace> {
-  const [subjects, claims, sources, evidence, resolutions] = await Promise.all([
+  const [subjects, claims, sources, evidence, resolutions, drillStates, attempts] = await Promise.all([
     db.subjects.toArray(),
     db.claims.toArray(),
     db.sources.toArray(),
     db.evidence.toArray(),
     db.resolutions.toArray(),
+    db.drillStates.toArray(),
+    db.attempts.toArray(),
   ]);
-  return { version: 1, exportedAt: now(), subjects, claims, sources, evidence, resolutions };
+  return {
+    version: 2,
+    exportedAt: now(),
+    subjects,
+    claims,
+    sources,
+    evidence,
+    resolutions,
+    drillStates,
+    attempts,
+  };
 }
 
 export async function importWorkspace(w: Workspace): Promise<void> {
-  await db.transaction('rw', db.subjects, db.claims, db.sources, db.evidence, db.resolutions, async () => {
-    await db.subjects.clear();
-    await db.claims.clear();
-    await db.sources.clear();
-    await db.evidence.clear();
-    await db.resolutions.clear();
+  await db.transaction(
+    'rw',
+    [
+      db.subjects,
+      db.claims,
+      db.sources,
+      db.evidence,
+      db.resolutions,
+      db.drillStates,
+      db.attempts,
+    ],
+    async () => {
+      await db.subjects.clear();
+      await db.claims.clear();
+      await db.sources.clear();
+      await db.evidence.clear();
+      await db.resolutions.clear();
+      await db.drillStates.clear();
+      await db.attempts.clear();
 
-    await db.subjects.bulkAdd(w.subjects);
-    await db.claims.bulkAdd(w.claims);
-    await db.sources.bulkAdd(w.sources);
-    await db.evidence.bulkAdd(w.evidence);
-    await db.resolutions.bulkAdd(w.resolutions);
-  });
+      if (w.subjects.length) await db.subjects.bulkAdd(w.subjects);
+      if (w.claims.length) await db.claims.bulkAdd(w.claims);
+      if (w.sources.length) await db.sources.bulkAdd(w.sources);
+      if (w.evidence.length) await db.evidence.bulkAdd(w.evidence);
+      if (w.resolutions.length) await db.resolutions.bulkAdd(w.resolutions);
+      if (w.drillStates.length) await db.drillStates.bulkAdd(w.drillStates);
+      if (w.attempts.length) await db.attempts.bulkAdd(w.attempts);
+    },
+  );
 }

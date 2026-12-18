@@ -381,7 +381,7 @@ export interface Workspace {
 - `exportWorkspace(): Promise<Workspace>` reads all seven tables and returns `version: 2`.
 - `importWorkspace(w): Promise<void>` replaces all seven tables (`subjects`, `claims`, `sources`, `evidence`, `resolutions`, `drillStates`, `attempts`) in one Dexie read-write transaction, clearing each then bulk-adding non-empty arrays.
 
-- [ ] **Step 1: Update failing tests**
+- [x] **Step 1: Update failing tests**
 
 In `src/domain/workspace.test.ts` update the fixture to a complete version 2 workspace containing one drill state and one attempt. Tests:
 
@@ -402,21 +402,21 @@ it('exports and imports drill states and attempts through workspace v2')
 
 which saves a state + attempt alongside core rows, exports, mutates/clears, imports, and asserts all seven tables match with no duplicates.
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/domain/workspace.test.ts src/db/drills.test.ts`
 Expected: FAIL — workspace version 2 unsupported, new tables not exported.
 
-- [ ] **Step 3: Implement workspace v2 and repository changes**
+- [x] **Step 3: Implement workspace v2 and repository changes**
 
 Keep `serializeWorkspace` unchanged (`JSON.stringify(w, null, 2)`). Existing version-1 apps' exports must still import without error and preserve all five core tables.
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npm test` and `npm run typecheck`
 Expected: all suites pass (including remaining core tests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/domain/workspace.ts src/domain/workspace.test.ts src/db/repos.ts src/db/drills.test.ts
