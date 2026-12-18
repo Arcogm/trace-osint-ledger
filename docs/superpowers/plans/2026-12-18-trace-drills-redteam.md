@@ -467,7 +467,7 @@ declare module 'node:fs' {
   - `tell` is one or two sentences explaining the specific tell; `publishedAt` is `YYYY-MM-DD` or `null`; excerpts are non-empty and consistent with the tell.
 - `public/packs/README.md`: documents the exact stable pack shape (the JSON example with `version`, `id`, `title`, `subject`, `claims`, `source`, `truth`, `tellKind`, `tell`), the `TellKind` values, the synthetic-only/dead-URL rules, and how to add a bundled pack by adding a JSON file and listing it in `index.json`.
 
-- [ ] **Step 1: Write `src/domain/starterPack.test.ts` (failing)**
+- [x] **Step 1: Write `src/domain/starterPack.test.ts` (failing)**
 
 ```ts
 it('parses the bundled starter pack with at least 25 claims')
@@ -476,21 +476,21 @@ it('uses only reserved .invalid or .example hosts and .invalid for every fake cl
 it('has unique claim ids and lists starter.json in the manifest')
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/domain/starterPack.test.ts`
 Expected: FAIL — starter pack/manifest missing.
 
-- [ ] **Step 3: Write the starter pack, manifest, README, declaration file, and `usePacks`**
+- [x] **Step 3: Write the starter pack, manifest, README, declaration file, and `usePacks`**
 
 Author the 25 claims carefully; no placeholder claims, no lorem text, and no real-world URLs or real people. Keep all URLs on reserved hosts (`https://…example` or `https://…invalid`).
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npx vitest run src/domain/starterPack.test.ts` and `npm run typecheck`
 Expected: all pass; `public/packs/README.md` exists with the documented shape.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add public/packs/index.json public/packs/starter.json public/packs/README.md src/domain/starterPack.test.ts src/test/node-fs.d.ts src/ui/usePacks.ts

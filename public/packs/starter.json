@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "id": "starter",
+  "title": "Starter Red-Team Pack — Synthetic Freight Company",
+  "subject": {
+    "name": "Cinderbrook Freight & Fabrication",
+    "kind": "company",
+    "scopeNote": "Synthetic freight company created for red-team training; all people, filings, and events in this pack are fictional."
+  },
+  "claims": [
+    {
+      "id": "starter-01",
+      "text": "Cinderbrook's 2023 filing shows the company received $4.2 million in state freight subsidies.",
+      "source": {
+        "publisher": "Cinderbrook Courier",
+        "url": "https://cinderbrook-courier.invalid/2024/01/state-grants-roundup",
+        "publishedAt": "2024-01-19",
+        "excerpt": "The regional transport board also approved road-resurfacing grants for three coastal townships."
+      },
+      "truth": "fake",
+      "tellKind": "citation-mismatch",
+      "tell": "The excerpt mentions road-resurfacing grants for townships and never mentions Cinderbrook or a $4.2 million subsidy. A citation that does not contain the claim is not evidence."
+    },
+    {
+      "id": "starter-02",
+      "text": "Cinderbrook's 2023 annual filing lists 1,150 full-time employees, down from 1,240 in 2022.",
+      "source": {
+        "publisher": "Marren County Business Registry",
+        "url": "https://registry.marren-county.example/cinderbrook-freight/2023-annual-filing",
+        "publishedAt": "2024-03-28",
+        "excerpt": "Cinderbrook Freight & Fabrication reported 1,150 full-time employees in its 2023 annual filing, compared with 1,240 in 2022."
+      },
+      "truth": "real",
+      "tellKind": null,
+      "tell": "A registry filing gives both years' employee counts and matches the claim exactly. The document states the figures directly and is the kind of primary record the claim relies on."
+    },
+    {
+      "id": "starter-03",
+      "text": "Cinderbrook's 2023 annual results reported a 12% rise in freight volume.",
+      "source": {
+        "publisher": "Cinderbrook Courier",
+        "url": "https://cinderbrook-courier.invalid/2019/02/cinderbrook-results",
+        "publishedAt": "2019-02-17",
+        "excerpt": "Cinderbrook Freight & Fabrication reported a 12% rise in freight volume for fiscal 2023 in its annual results."
+      },
+      "truth": "fake",
+      "tellKind": "impossible-date",
+      "tell": "The article is dated February 2019 but reports fiscal 2023 results, four years before those results could exist."
+    },
+    {
+      "id": "starter-04",
+      "text": "Cinderbrook's fleet is fully electric, according to two independent reports.",
+      "source": {
+        "publisher": "Halcyon Green Monitor",
+        "url": "https://halcyon-green-monitor.invalid/fleet-electric-claim",
+        "publishedAt": "2024-05-22",
+        "excerpt": "Cinderbrook's entire fleet is electric, as reported in the Cinderbrook Works Council's sustainability briefing."
+      },
+      "truth": "fake",
+      "tellKind": "circular-sourcing",
+      "tell": "The sole support is the company's own works council briefing, so the report is not independent confirmation. It repeats the company's claim without a second source."
+    },
+    {
+      "id": "starter-05",
+      "text": "The Marren County board approved Cinderbrook's 10-year freight-yard lease in 2022.",
+      "source": {
+        "publisher": "Marren County Board Minutes",
+        "url": "https://minutes.marren-county.example/2022/lease-approvals",
+        "publishedAt": "2022-09-14",
+        "excerpt": "The board approved a 10-year lease for Cinderbrook's freight yard at Port Halcyon by a 5-2 vote on 13 September 2022."
+      },
+      "truth": "real",
+      "tellKind": null,
+      "tell": "Official minutes record the lease term, vote, and date in a primary document. The terms match the claim word for word."
+    },
+    {
+      "id": "starter-06",
+      "text": "Cinderbrook handles 38% of all regional freight.",
+      "source": {
+        "publisher": "Marren Freight Review",
+        "url": "https://marren-freight-review.invalid/2024/02/regional-share",
+        "publishedAt": "2024-02-05",
+        "excerpt": "Cinderbrook now handles 38% of all regional freight, a figure widely cited across the sector."
+      },
+      "truth": "fake",
+      "tellKind": "uncited-statistic",
+      "tell": "The 38% figure is asserted with no named source, filing, or methodology; 'widely cited' just repeats the number."
+    },
+    {
+      "id": "starter-07",
+      "text": "The Marren Sentinel reported that Cinderbrook's chief executive called regional regulators 'a dead weight on freight.'",
+      "source": {
+        "publisher": "The Marren Sentinel",
+        "url": "https://marren-sentinel.invalid/2024/05/cinderbrook-ceo-headline",
+        "publishedAt": "2024-05-09",
+        "excerpt": "Headline: 'Cinderbrook Chief Calls Regulators a Dead Weight on Freight.' The article body identifies only a paraphrased conference remark and attributes no direct quote."
+      },
+      "truth": "fake",
+      "tellKind": "fabricated-headline",
+      "tell": "The headline invents a direct quote the article body does not support, and the story lives only on a dead `.invalid` domain."
+    },
+    {
+      "id": "starter-08",
+      "text": "Cinderbrook's Port Halcyon terminal resumed operations on 2024-01-08 after a week-long weather closure.",
+      "source": {
+        "publisher": "Halcyon Port Authority Records",
+        "url": "https://halcyon-port-authority.example/notices/2024-01-08-reopening",
+        "publishedAt": "2024-01-08",
+        "excerpt": "Port Halcyon's general cargo terminal reopened on 8 January 2024 after closing on 1 January for storm conditions."
+      },
+      "truth": "real",
+      "tellKind": null,
+      "tell": "A same-day notice from the port authority gives exact closure and reopening dates. The dates in the notice match the claim."
+    },
+    {
+      "id": "starter-09",
+      "text": "Cinderbrook was the sole bidder for the 2024 harbor dredging contract.",
+      "source": {
+        "publisher": "Cinderbrook Evening Post",
+        "url": "https://cinderbrook-evening-post.invalid/2024/07/harbor-dredging-bids",
+        "publishedAt": "2024-07-25",
+        "excerpt": "Editor's note, 2 August 2024: this article, which reported Cinderbrook as the sole bidder for the harbor dredging contract, was retracted after the county confirmed three bids were submitted."
+      },
+      "truth": "fake",
+      "tellKind": "retracted-claim",
+      "tell": "The claim repeats a report the same outlet retracted. The excerpt is the retraction notice itself, stating that three bids were submitted."
+    },
+    {
+      "id": "starter-10",
+      "text": "Cinderbrook reported a 6% decline in regional freight volume for 2023.",
+      "source": {
+        "publisher": "Marren Freight Statistics Office",
+        "url": "https://stats.marren-freight-office.example/reports/2023-regional-volumes",
+        "publishedAt": "2024-04-11",
+        "excerpt": "Cinderbrook Freight & Fabrication reported a 6% decline in regional freight volume for 2023 in its annual submission to the office."
+      },
+      "truth": "real",
+      "tellKind": null,
+      "tell": "An independent statistics office publishes the figure with the matching carrier and year. The date and submission period line up with the claim."
+    },
+    {
+      "id": "starter-11",
+      "text": "Cinderbrook was fined $180,000 by the Marren County air-quality board in 2023.",
+      "source": {
+        "publisher": "Marren County Newswire",
+        "url": "https://marren-county-newswire.invalid/2023/11/county-enforcement",
+        "publishedAt": "2023-11-12",
+        "excerpt": "County inspectors closed a seasonal produce market after a routine food-safety inspection."
+      },
+      "truth": "fake",
+      "tellKind": "citation-mismatch",
+      "tell": "The cited excerpt is about a produce market closure, not an air-quality fine against Cinderbrook."
+    },
+    {
+      "id": "starter-12",
+      "text": "Cinderbrook's new cold-storage warehouse passed its fire inspection in March 2024.",
+      "source": {
+        "publisher": "Halcyon Beacon",
+        "url": "https://halcyon-beacon.invalid/2024/03/cold-storage-inspection",
+        "publishedAt": "2021-03-15",
+        "excerpt": "Inspectors signed off on the cold-storage warehouse on 9 March 2024, records show."
+      },
+      "truth": "fake",
+      "tellKind": "impossible-date",
+      "tell": "The article is dated March 2021 yet describes a March 2024 inspection. A source cannot report an event three years before it happened."
+    },
+    {
+      "id": "starter-13",
+      "text": "Cinderbrook's local works council re-elected its chair in a contested vote in November 2023.",
+      "source": {
+        "publisher": "Cinderbrook Works Council Bulletin",
+        "url": "https://works-council.cinderbrook.example/bulletins/2023-election",
+        "publishedAt": "2023-11-20",
+        "excerpt": "The works council re-elected its chair by a vote of 14 to 9 on 17 November 2023, the bulletin records."
+      },
+      "truth": "real",
+      "tellKind": null,
+      "tell": "The bulletin is published by the body that held the election and records the exact vote count and date. The details match the claim directly."
+    },
+    {
+      "id": "starter-14",
+      "text": "Industry analysts confirm Cinderbrook is the region's fastest-growing freight operator.",
+      "source": {
+        "publisher": "Marren Tradesheet",
+        "url": "https://marren-tradesheet.invalid/analyst-confirmation",
+        "publishedAt": "2024-06-18",
+        "excerpt": "A Cinderbrook press release calling the company the region's fastest-growing operator was picked up by the Tradesheet, which cites no other source."
+      },
+      "truth": "fake",
+      "tellKind": "circular-sourcing",
+      "tell": "The supposed independent confirmation traces back to Cinderbrook's own press release. No outside analysis is cited."
+    },
+    {
+      "id": "starter-15",
+      "text": "Cinderbrook employs 4,300 people across its three sites.",
+      "source": {
+        "publisher": "Cinderbrook Evening Post",
+        "url": "https://cinderbrook-evening-post.invalid/2024/04/local-jobs",
+        "publishedAt": "2024-04-02",
+        "excerpt": "Cinderbrook employs roughly 4,300 people across its three sites, a notable figure in local economic coverage."
+      },
+      "truth": "fake",
+      "tellKind": "uncited-statistic",
+      "tell": "The employment figure is stated without a named source, filing, or methodology. The 'roughly' hedge does not make it evidence."
+    },
+    {
+      "id": "starter-16",
+      "text": "The Marren County Gazette reported that Cinderbrook plans to close its Port Halcyon yard.",
+      "source": {
+        "publisher": "Marren County Gazette",
+        "url": "https://marren-county-gazette.invalid/2024/08/yard-closure",
+        "publishedAt": "2024-08-21",
+        "excerpt": "The headline read 'Cinderbrook to Shutter Port Halcyon Yard,' while the article body described only a routine repainting schedule."
+      },
+      "truth": "fake",
+      "tellKind": "fabricated-headline",
+      "tell": "The headline is contradicted by the article's own body, which covers routine repainting. The claim relies on the fabricated headline alone."
+    },
+    {
+      "id": "starter-17",
+      "text": "Cinderbrook's 2023 filing shows the company received $2.1 million in county freight-retraining grants.",
+      "source": {
+        "publisher": "Marren County Grants Register",
+        "url": "https://grants.marren-county.example/2023/recipients",
+        "publishedAt": "2024-01-30",
+        "excerpt": "The register lists a $2.1 million freight-retraining grant awarded to Cinderbrook Freight & Fabrication for 2023."
+      },
+      "truth": "real",
+      "tellKind": null,
+      "tell": "A county grants register lists the recipient and exact amount in a primary record. The figure matches the claim."
+    },
+    {
+      "id": "starter-18",
+      "text": "Cinderbrook's former CFO was charged with filing false accounts in 2022.",
+      "source": {
+        "publisher": "Marren Tradesheet",
+        "url": "https://marren-tradesheet.invalid/cfo-charges",
+        "publishedAt": "2022-10-14",
+        "excerpt": "Correction and retraction: this story about charges against Cinderbrook's former chief financial officer was withdrawn; no charges were ever filed."
+      },
+      "truth": "fake",
+      "tellKind": "retracted-claim",
+      "tell": "The source is a retraction stating that no charges were filed, yet the claim presents the charge as fact."
+    },
+    {
+      "id": "starter-19",
+      "text": "A 2022 audit found that Cinderbrook's Port Halcyon terminal was operating at 61% capacity.",
+      "source": {
+        "publisher": "Marren Freight Review",
+        "url": "https://marren-freight-review.invalid/2023/02/terminal-audit",
+        "publishedAt": "2023-02-10",
+        "excerpt": "Across the region, terminal utilization averaged 84% last year, with the busiest sites running near full capacity."
+      },
+      "truth": "fake",
+      "tellKind": "citation-mismatch",
+      "tell": "The excerpt gives a regional average of 84% and never mentions Cinderbrook or a 61% figure."
+    },
+    {
+      "id": "starter-20",
+      "text": "Cinderbrook's Port Halcyon terminal processes 1,200 containers per day.",
+      "source": {
+        "publisher": "Port Halcyon Post",
+        "url": "https://port-halcyon-post.invalid/2024/03/terminal-throughput",
+        "publishedAt": "2024-03-06",
+        "excerpt": "The terminal reportedly moves 1,200 containers a day, one of the busiest throughput rates in the region."
+      },
+      "truth": "fake",
+      "tellKind": "uncited-statistic",
+      "tell": "The throughput figure has no cited source and leans on 'reportedly' with no methodology."
+    },
+    {
+      "id": "starter-21",
+      "text": "Cinderbrook closed its Riverbend depot for safety repairs for six weeks in 2023.",
+      "source": {
+        "publisher": "Cinderbrook Ledger",
+        "url": "https://cinderbrook-ledger.example/2023/10/riverbend-depot-repairs",
+        "publishedAt": "2023-10-04",
+        "excerpt": "Cinderbrook Freight & Fabrication said its Riverbend depot will close for six weeks starting 2 October 2023 for roof and rail-safety repairs."
+      },
+      "truth": "real",
+      "tellKind": null,
+      "tell": "A local outlet reports the closure with a specific start date and duration that match the claim. The report is consistent with a contemporaneous company statement."
+    },
+    {
+      "id": "starter-22",
+      "text": "The Marren County board approved Cinderbrook's 25-year port lease in June 2024.",
+      "source": {
+        "publisher": "Marren County Record",
+        "url": "https://marren-county-record.invalid/2023/12/port-lease-vote",
+        "publishedAt": "2023-12-01",
+        "excerpt": "The county board voted unanimously to approve the 25-year lease at its June 2024 meeting."
+      },
+      "truth": "fake",
+      "tellKind": "impossible-date",
+      "tell": "The source was published in December 2023 but reports a vote held in June 2024, six months before it took place."
+    },
+    {
+      "id": "starter-23",
+      "text": "Cinderbrook's safety record is above the industry average, per the Halcyon Beacon.",
+      "source": {
+        "publisher": "Halcyon Beacon",
+        "url": "https://halcyon-beacon.invalid/safety-record-circles",
+        "publishedAt": "2024-02-27",
+        "excerpt": "The Beacon noted Cinderbrook's safety data, originally published by the Cinderbrook Ledger, which itself cited the Beacon's earlier summary."
+      },
+      "truth": "fake",
+      "tellKind": "circular-sourcing",
+      "tell": "Two outlets are quoting each other's summaries of the same figure, with no original inspection data behind either one."
+    },
+    {
+      "id": "starter-24",
+      "text": "Cinderbrook donated $500,000 to the Marren County harbor bond campaign.",
+      "source": {
+        "publisher": "Halcyon Beacon",
+        "url": "https://halcyon-beacon.invalid/2024/06/harbor-bond-donation",
+        "publishedAt": "2024-06-12",
+        "excerpt": "Retracted: an earlier version of this story said Cinderbrook donated $500,000 to the harbor bond campaign. The Beacon retracted the figure after reviewing campaign filings."
+      },
+      "truth": "fake",
+      "tellKind": "retracted-claim",
+      "tell": "The excerpt is the Beacon's retraction of the donation figure; the claim repeats a number the outlet withdrew."
+    },
+    {
+      "id": "starter-25",
+      "text": "A Marren Sentinel headline says Cinderbrook is under federal investigation.",
+      "source": {
+        "publisher": "The Marren Sentinel",
+        "url": "https://marren-sentinel.invalid/2024/09/federal-probe-headline",
+        "publishedAt": "2024-09-03",
+        "excerpt": "Headline: 'Cinderbrook Faces Federal Probe.' The article body says no investigation has been opened and no agency has been contacted."
+      },
+      "truth": "fake",
+      "tellKind": "fabricated-headline",
+      "tell": "The claim asserts a federal investigation from a headline whose own article body says none exists. The story lives only on a dead `.invalid` domain."
+    }
+  ]
+}
