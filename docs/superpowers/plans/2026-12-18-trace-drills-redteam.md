@@ -242,7 +242,7 @@ export function packDrillCards(packs: Pack[], attempts: Attempt[]): DrillCard[];
   `What is the tell in this red-team claim?\n\nClaim: ${claim.text}\nSource: ${claim.source.publisher} — ${claim.source.url}`,
   answer `Truth: ${claim.truth}\nTell: ${claim.tell}`.
 
-- [ ] **Step 1: Write `src/domain/pack.test.ts` (failing)**
+- [x] **Step 1: Write `src/domain/pack.test.ts` (failing)**
 
 ```ts
 it('parses a valid pack with real and fake claims')
@@ -257,21 +257,21 @@ it('creates one stable-key pack drill card per wrongly answered pack claim')
 
 Assert the pinned missed-card prompt/answer strings and that duplicate wrong attempts on one claim return a single card.
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/domain/pack.test.ts`
 Expected: FAIL — cannot resolve `./pack`.
 
-- [ ] **Step 3: Implement `src/domain/pack.ts`**
+- [x] **Step 3: Implement `src/domain/pack.ts`**
 
 Keep validation total (every failure throws the pinned message, never returns partial data). `packDrillCards` must use a collision-safe `(packId, packClaimId)` key internally, not string concatenation with `:`.
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npx vitest run src/domain/pack.test.ts` and `npm run typecheck`
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/domain/pack.ts src/domain/pack.test.ts
