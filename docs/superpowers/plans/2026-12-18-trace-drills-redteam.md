@@ -315,7 +315,7 @@ listAttempts(): Promise<Attempt[]>                             // sorted oldest 
 
 - Modify `deleteSubject(subjectId)`: include `db.drillStates` in the same read-write transaction and delete keys `claim:<claimId>:evidence` and `claim:<claimId>:source-tier` for every claim of the subject plus `subject:<subjectId>:single-origin`. Never touch `attempts` or unrelated/pack drill states.
 
-- [ ] **Step 1: Write `src/db/drills.test.ts` (failing)**
+- [x] **Step 1: Write `src/db/drills.test.ts` (failing)**
 
 ```ts
 it('stores, updates, and lists drill states keyed by cardKey')
@@ -327,21 +327,21 @@ it('deletes a subject its claim and subject drill states but keeps pack states, 
 
 For the migration test use `new Dexie('trace-migration-test')` with the version-1 stores, insert a subject row, close, open `new TraceDB('trace-migration-test')`, assert the subject is still there and the `drillStates` table exists/empty; close and delete the throwaway DB. Every test uses fake-indexeddb.
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/db/drills.test.ts`
 Expected: FAIL — `db.drillStates`/`createAttempt` missing.
 
-- [ ] **Step 3: Implement `src/db/db.ts` and `src/db/repos.ts`**
+- [x] **Step 3: Implement `src/db/db.ts` and `src/db/repos.ts`**
 
 Use the existing `now()`/`newId()` helpers. `saveDrillState` uses `db.drillStates.put(state)`. `createAttempt` adds `{ ...i, id: newId(), at: now() }`. `listAttempts` uses `db.attempts.orderBy('at').toArray()`.
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npm test` and `npm run typecheck`
 Expected: existing 46+ tests still pass, new tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/db/db.ts src/db/repos.ts src/db/drills.test.ts

@@ -6,6 +6,8 @@ import type {
   Resolution,
   Source,
   Subject,
+  DrillState,
+  Attempt,
 } from '../domain/types';
 import type { Workspace } from '../domain/workspace';
 
@@ -50,6 +52,28 @@ export async function createResolution(i: Omit<Resolution, 'id' | 'decidedAt'>):
   return resolution;
 }
 
+export async function getDrillState(cardKey: string): Promise<DrillState | undefined> {
+  return db.drillStates.get(cardKey);
+}
+
+export async function listDrillStates(): Promise<DrillState[]> {
+  return db.drillStates.toArray();
+}
+
+export async function saveDrillState(state: DrillState): Promise<void> {
+  await db.drillStates.put(state);
+}
+
+export async function createAttempt(i: Omit<Attempt, 'id' | 'at'>): Promise<Attempt> {
+  const attempt: Attempt = { ...i, id: newId(), at: now() };
+  await db.attempts.add(attempt);
+  return attempt;
+}
+
+export async function listAttempts(): Promise<Attempt[]> {
+  return db.attempts.orderBy('at').toArray();
+}
+
 export async function loadDossier(subjectId: string): Promise<Dossier> {
   const subject = await db.subjects.get(subjectId);
   if (!subject) throw new Error(`Unknown subject: ${subjectId}`);
@@ -73,17 +97,33 @@ export async function loadDossier(subjectId: string): Promise<Dossier> {
 }
 
 export async function deleteSubject(subjectId: string): Promise<void> {
-  await db.transaction('rw', db.subjects, db.claims, db.evidence, db.resolutions, async () => {
-    const claimIds = (await db.claims.where('subjectId').equals(subjectId).primaryKeys()) as string[];
+  await db.transaction(
+    'rw',
+    db.subjects,
+    db.claims,
+    db.evidence,
+    db.resolutions,
+    db.drillStates,
+    async () => {
+      const claimIds = (await db.claims.where('subjectId').equals(subjectId).primaryKeys()) as string[];
 
-    if (claimIds.length) {
-      await db.evidence.where('claimId').anyOf(claimIds).delete();
-      await db.resolutions.where('claimId').anyOf(claimIds).delete();
-      await db.claims.bulkDelete(claimIds);
-    }
+      if (claimIds.length) {
+        await db.evidence.where('claimId').anyOf(claimIds).delete();
+        await db.resolutions.where('claimId').anyOf(claimIds).delete();
+        await db.claims.bulkDelete(claimIds);
+      }
 
-    await db.subjects.delete(subjectId);
-  });
+      await db.drillStates.bulkDelete([
+        ...claimIds.flatMap((claimId) => [
+          `claim:${claimId}:evidence`,
+          `claim:${claimId}:source-tier`,
+        ]),
+        `subject:${subjectId}:single-origin`,
+      ]);
+
+      await db.subjects.delete(subjectId);
+    },
+  );
 }
 
 export async function exportWorkspace(): Promise<Workspace> {
