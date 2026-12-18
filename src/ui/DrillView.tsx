@@ -1,0 +1,175 @@
+import { useEffect, useState } from 'react';
+import {
+  listAttempts,
+  listDrillStates,
+  listSubjects,
+  loadDossier,
+  saveDrillState,
+} from '../db/repos';
+import { dueCards, generateDrillCards, nextDrillState, type DrillCard } from '../domain/drill';
+import { packDrillCards, type Pack } from '../domain/pack';
+import type { DrillResult, DrillState } from '../domain/types';
+
+export default function DrillView({
+  packs,
+  onBack,
+}: {
+  packs: Pack[];
+  onBack: () => void;
+}) {
+  const [due, setDue] = useState<DrillCard[]>([]);
+  const [states, setStates] = useState<DrillState[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function load() {
+      try {
+        const subjects = await listSubjects();
+        const dossiers = await Promise.all(subjects.map((subject) => loadDossier(subject.id)));
+        const [attempts, drillStates] = await Promise.all([listAttempts(), listDrillStates()]);
+        const now = new Date();
+
+        const byKey = new Map<string, DrillCard>();
+        for (const dossier of dossiers) {
+          for (const card of generateDrillCards(dossier, now)) {
+            if (!byKey.has(card.key)) byKey.set(card.key, card);
+          }
+        }
+        for (const card of packDrillCards(packs, attempts)) {
+          if (!byKey.has(card.key)) byKey.set(card.key, card);
+        }
+
+        const allCards = Array.from(byKey.values());
+        if (!active) return;
+        setStates(drillStates);
+        setDue(dueCards(allCards, drillStates, now));
+        setLoadError(null);
+      } catch (err) {
+        if (!active) return;
+        setLoadError(err instanceof Error ? err.message : String(err));
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [packs, reloadToken]);
+
+  function handleReveal(cardKey: string) {
+    setActionError(null);
+    setRevealed((current) => {
+      const next = new Set(current);
+      next.add(cardKey);
+      return next;
+    });
+  }
+
+  async function handleAnswer(card: DrillCard, result: DrillResult) {
+    if (saving) return;
+    setSaving(true);
+    setActionError(null);
+    try {
+      const currentState = states.find((state) => state.cardKey === card.key);
+      const next = nextDrillState(card.key, currentState, result, new Date());
+      await saveDrillState(next);
+      setStates((current) => [
+        ...current.filter((state) => state.cardKey !== next.cardKey),
+        next,
+      ]);
+      setDue((current) => current.filter((dueCard) => dueCard.key !== card.key));
+      setRevealed((current) => {
+        const updated = new Set(current);
+        updated.delete(card.key);
+        return updated;
+      });
+      setNotice(`Recorded box ${next.box} · due ${next.dueAt.slice(0, 10)}.`);
+      setReloadToken((token) => token + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <main className="app-main">
+      <div className="dossier-header">
+        <button type="button" onClick={onBack}>
+          Back
+        </button>
+        <h2>Drills</h2>
+      </div>
+      {loadError ? (
+        <p className="error" role="alert">
+          {loadError}
+        </p>
+      ) : null}
+      {actionError ? (
+        <p className="error" role="alert">
+          {actionError}
+        </p>
+      ) : null}
+      {notice ? (
+        <p className="muted" role="status">
+          {notice}
+        </p>
+      ) : null}
+      {loading ? (
+        <p className="muted">Loading drills…</p>
+      ) : due.length === 0 ? (
+        loadError ? null : <p className="muted">Nothing due.</p>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+          {due.map((card) => (
+            <article
+              key={card.key}
+              className="panel"
+              style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}
+            >
+              <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontWeight: 600 }}>{card.prompt}</p>
+              {revealed.has(card.key) ? (
+                <>
+                  <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{card.answer}</p>
+                  <div className="header-actions">
+                    <button
+                      type="button"
+                      className="primary"
+                      disabled={saving}
+                      onClick={() => void handleAnswer(card, 'correct')}
+                    >
+                      Correct
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => void handleAnswer(card, 'wrong')}
+                    >
+                      Wrong
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <button type="button" onClick={() => handleReveal(card.key)}>
+                    Show answer
+                  </button>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}

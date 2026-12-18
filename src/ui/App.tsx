@@ -2,9 +2,14 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { exportWorkspace, importWorkspace } from '../db/repos';
 import { parseWorkspace, serializeWorkspace } from '../domain/workspace';
 import DossierView from './DossierView';
+import DrillView from './DrillView';
 import SubjectList from './SubjectList';
+import { usePacks } from './usePacks';
 
-type View = { kind: 'list' } | { kind: 'dossier'; subjectId: string };
+type View =
+  | { kind: 'list' }
+  | { kind: 'dossier'; subjectId: string }
+  | { kind: 'drills' };
 
 function downloadFile(filename: string, content: string, type: string) {
   const blob = new Blob([content], { type });
@@ -19,6 +24,7 @@ function downloadFile(filename: string, content: string, type: string) {
 }
 
 export default function App() {
+  const { packs } = usePacks();
   const [view, setView] = useState<View>({ kind: 'list' });
   const [listRefresh, setListRefresh] = useState(0);
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
@@ -70,6 +76,12 @@ export default function App() {
       <header className="app-header">
         <h1>Trace</h1>
         <div className="header-actions">
+          <button type="button" onClick={() => setView({ kind: 'list' })}>
+            Subjects
+          </button>
+          <button type="button" onClick={() => setView({ kind: 'drills' })}>
+            Drills
+          </button>
           <button type="button" onClick={() => void handleExportWorkspace()}>
             Export workspace
           </button>
@@ -101,6 +113,8 @@ export default function App() {
           refreshKey={listRefresh}
           onOpen={(subjectId) => setView({ kind: 'dossier', subjectId })}
         />
+      ) : view.kind === 'drills' ? (
+        <DrillView packs={packs} onBack={() => setView({ kind: 'list' })} />
       ) : (
         <DossierView subjectId={view.subjectId} onBack={() => setView({ kind: 'list' })} />
       )}
