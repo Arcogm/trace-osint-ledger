@@ -3,13 +3,15 @@ import { exportWorkspace, importWorkspace } from '../db/repos';
 import { parseWorkspace, serializeWorkspace } from '../domain/workspace';
 import DossierView from './DossierView';
 import DrillView from './DrillView';
+import RedTeamView from './RedTeamView';
 import SubjectList from './SubjectList';
 import { usePacks } from './usePacks';
 
 type View =
   | { kind: 'list' }
   | { kind: 'dossier'; subjectId: string }
-  | { kind: 'drills' };
+  | { kind: 'drills' }
+  | { kind: 'redteam' };
 
 function downloadFile(filename: string, content: string, type: string) {
   const blob = new Blob([content], { type });
@@ -24,7 +26,7 @@ function downloadFile(filename: string, content: string, type: string) {
 }
 
 export default function App() {
-  const { packs } = usePacks();
+  const { packs, loading: packsLoading, error: packsError, addPack } = usePacks();
   const [view, setView] = useState<View>({ kind: 'list' });
   const [listRefresh, setListRefresh] = useState(0);
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
@@ -82,6 +84,9 @@ export default function App() {
           <button type="button" onClick={() => setView({ kind: 'drills' })}>
             Drills
           </button>
+          <button type="button" onClick={() => setView({ kind: 'redteam' })}>
+            Red team
+          </button>
           <button type="button" onClick={() => void handleExportWorkspace()}>
             Export workspace
           </button>
@@ -115,6 +120,14 @@ export default function App() {
         />
       ) : view.kind === 'drills' ? (
         <DrillView packs={packs} onBack={() => setView({ kind: 'list' })} />
+      ) : view.kind === 'redteam' ? (
+        <RedTeamView
+          packs={packs}
+          packsLoading={packsLoading}
+          packsError={packsError}
+          onAddPack={addPack}
+          onBack={() => setView({ kind: 'list' })}
+        />
       ) : (
         <DossierView subjectId={view.subjectId} onBack={() => setView({ kind: 'list' })} />
       )}

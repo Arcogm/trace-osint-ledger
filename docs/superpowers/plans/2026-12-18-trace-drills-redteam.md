@@ -574,11 +574,11 @@ git commit -m "feat: drills view with due cards and Leitner review"
 - After a verdict, hide the verdict buttons for that claim and reveal `Truth: <real|fake>. You were <correct|wrong>.`, the `tell`, and — when wrong — a note that the missed claim now appears in `Drills`. Provide a `Try again` button per claim that clears only the local reveal (the historical attempt rows remain, so accuracy reflects every attempt).
 - Changing packs clears local reveal state but not persisted attempts. No in-app pack authoring and no external URL fetching.
 
-- [ ] **Step 1: Implement `src/ui/RedTeamView.tsx` and wire `src/ui/App.tsx`**
+- [x] **Step 1: Implement `src/ui/RedTeamView.tsx` and wire `src/ui/App.tsx`**
 
 Reuse existing CSS classes and tokens; keep UI minimal. `App`'s `usePacks` call should happen once at the top of `App` so bundled packs are fetched at startup and imported packs survive switching between Drills and Red team in the same session.
 
-- [ ] **Step 2: Verify by hand**
+- [x] **Step 2: Verify by hand**
 
 Run: `npm run dev`, open the app.
 Expected:
@@ -590,7 +590,7 @@ Expected:
 - After a wrong verdict, switching to `Drills` shows the missed claim's `pack-tell` card due; answering it records a schedule.
 - Stop the dev server; no leftover processes, `dist/`, or temp files.
 
-- [ ] **Step 3: Build check and commit**
+- [x] **Step 3: Build check and commit**
 
 Run: `npm run typecheck && npm run build`
 
