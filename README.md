@@ -94,6 +94,7 @@ docs/             design spec and implementation plans
 - Core ledger plan (goals 1, 2, 3, 6, 7): [docs/superpowers/plans/2026-12-16-trace-core-ledger.md](docs/superpowers/plans/2026-12-16-trace-core-ledger.md)
 - Drills and red-team plan (goals 4, 5): [docs/superpowers/plans/2026-12-18-trace-drills-redteam.md](docs/superpowers/plans/2026-12-18-trace-drills-redteam.md)
 - Red-team pack JSON shape and authoring rules: [public/packs/README.md](public/packs/README.md)
+- Isolated task-runner prompts (one task per chat): [docs/superpowers/task-runner-prompt.md](docs/superpowers/task-runner-prompt.md) for the core ledger, [docs/superpowers/task-runner-prompt-plan2.md](docs/superpowers/task-runner-prompt-plan2.md) for drills and red-team
 
 ## Non-goals
 
