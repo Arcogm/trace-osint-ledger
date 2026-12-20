@@ -392,15 +392,15 @@ git commit -m "feat: assisted capture review panel in dossier"
   - Add an `Assisted capture` feature subsection (or bullets under the evidence ledger section) describing importing a versioned capture file, mandatory human set of confidence/tier, accept/reject behavior, no network/LLM in the app, and that pending suggestions are memory-only.
   - Add documentation links for `docs/superpowers/capture-file-format.md` and `docs/superpowers/capture-agent-prompt.md`; add Plan 3 and Plan 3 task-runner prompt links in the Documentation section if not already present; add the new domain/UI files to the Project structure block if present; update the README's feature list without disturbing existing links.
 
-- [ ] **Step 1: Write the format doc and agent prompt**
+- [x] **Step 1: Write the format doc and agent prompt**
 
 Make the example JSON parse cleanly against the Task 1 shape (same field names, enums, and URL/date rules). Keep all example URLs on reserved `.example`/`.invalid` hosts so the doc itself contains no live external URLs.
 
-- [ ] **Step 2: Update README**
+- [x] **Step 2: Update README**
 
 Keep existing sections/links intact; add the new feature text and docs links. Verify every relative markdown link target exists.
 
-- [ ] **Step 3: Verify and commit**
+- [x] **Step 3: Verify and commit**
 
 Run: `npm test` and `npm run typecheck` (docs only must not disturb the codebase); check the docs' JSON example with a quick parse or note against `parseCaptureFile` rules. No UI server needed.
 

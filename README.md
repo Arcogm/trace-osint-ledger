@@ -36,6 +36,13 @@ Trace is a ledger, not a search box. In OSINT the bottleneck is usually provenan
 - **Missed claims become drills** — a wrongly answered claim automatically appears as a due pack-tell card in **Drills**.
 - **Import packs** — load your own pack JSON through the file picker; there is no in-app authoring and no external URL fetching. Pack schema, tell kinds, and authoring rules are documented in [public/packs/README.md](public/packs/README.md).
 
+### Assisted capture
+
+- **Versioned capture files as content** — an external research agent or the researcher writes a JSON capture file (`version: 1`) outside the app, then imports it locally through the **Assisted capture** panel inside a subject dossier. Trace reads local files only and makes no network, scraping, API-key, or in-app LLM calls. Invalid files are rejected with `malformed capture file` or `unsupported capture version` without changing the dossier. The format, rules, and example live in [docs/superpowers/capture-file-format.md](docs/superpowers/capture-file-format.md); a reusable external prompt lives in [docs/superpowers/capture-agent-prompt.md](docs/superpowers/capture-agent-prompt.md).
+- **Mandatory human gate** — `suggestedConfidence` and `suggestedTier` are hints only and never prefill the form. Each candidate opens with blank confidence and blank source tiers; the reviewer must set an integer confidence `0–100` and choose a tier for every source before **Accept claim** enables. Every proposed field stays editable, and validation errors name exactly what is missing.
+- **Atomic accept or discard** — **Accept claim** writes the claim, its sources, and its evidence links to the currently open subject in one Dexie transaction (sources store `author` and `notes` as `null`, like manual entry); **Reject** discards the candidate without writing anything. `subjectHint` is display-only and never selects or changes the open subject.
+- **Memory-only suggestions** — pending proposals and review edits live only in React state; importing a valid file adds no rows, and reloading the page clears unreviewed suggestions while accepted claims persist.
+
 ## Scope and ethics constraints
 
 - **Public entities only** — companies, organizations, political figures acting in a public role, and government bodies. No private individuals, addresses, contact details, or aggregated personal data.
@@ -81,11 +88,13 @@ src/domain/       pure, unit-tested rules (no browser, no clock reads)
   drill.ts        drill-card generation and Leitner scheduling
   pack.ts         pack/manifest validation, accuracy, missed-claim cards
   workspace.ts    workspace JSON v2 parsing/upgrade and serialization
-src/db/           Dexie schema (v1 -> v2 migration) and repository functions
-src/ui/           thin React views: subjects, dossier, drills, red team
+  capture.ts      capture-file validation (versioned proposal files)
+  captureReview.ts human-gate drafts, validation, and draft-to-claim mapping
+src/db/           Dexie schema (v1 -> v2 migration) and repository functions (incl. transactional claim creation)
+src/ui/           thin React views: subjects, dossier (with assisted-capture review), drills, red team
 src/test/         Vitest setup and minimal ambient declarations
 public/packs/     bundled red-team packs, manifest, and pack-format docs
-docs/             design spec and implementation plans
+docs/             design spec, capture format and agent docs, and implementation plans
 ```
 
 ## Documentation
@@ -94,9 +103,11 @@ docs/             design spec and implementation plans
 - Core ledger plan (goals 1, 2, 3, 6, 7): [docs/superpowers/plans/2026-12-16-trace-core-ledger.md](docs/superpowers/plans/2026-12-16-trace-core-ledger.md)
 - Drills and red-team plan (goals 4, 5): [docs/superpowers/plans/2026-12-18-trace-drills-redteam.md](docs/superpowers/plans/2026-12-18-trace-drills-redteam.md)
 - Assisted capture plan (phase two): [docs/superpowers/plans/2026-12-19-trace-assisted-capture.md](docs/superpowers/plans/2026-12-19-trace-assisted-capture.md)
+- Assisted capture file format, validation rules, and authoring checklist: [docs/superpowers/capture-file-format.md](docs/superpowers/capture-file-format.md)
+- External capture agent prompt (copy-paste, produces one capture file): [docs/superpowers/capture-agent-prompt.md](docs/superpowers/capture-agent-prompt.md)
 - Red-team pack JSON shape and authoring rules: [public/packs/README.md](public/packs/README.md)
 - Isolated task-runner prompts (one task per chat): [docs/superpowers/task-runner-prompt.md](docs/superpowers/task-runner-prompt.md) for the core ledger, [docs/superpowers/task-runner-prompt-plan2.md](docs/superpowers/task-runner-prompt-plan2.md) for drills and red-team, [docs/superpowers/task-runner-prompt-plan3.md](docs/superpowers/task-runner-prompt-plan3.md) for assisted capture
 
 ## Non-goals
 
-Trace deliberately does not include automatic web collection, crawling, or API-key integrations; accounts, a server, sync, or multi-user features; automated fact-checking or claims of being a fact-checking authority; generated prose briefs; in-app pack authoring; or any computed verdict about a subject. It is an audit and retention tool, not a notes app with a database.
+Trace deliberately does not include automatic web collection, crawling, API-key integrations, or in-app LLM calls; accounts, a server, sync, or multi-user features; automated fact-checking or claims of being a fact-checking authority; generated prose briefs; in-app pack authoring; or any computed verdict about a subject. It is an audit and retention tool, not a notes app with a database.
