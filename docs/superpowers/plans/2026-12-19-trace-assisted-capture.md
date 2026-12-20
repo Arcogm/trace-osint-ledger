@@ -228,7 +228,7 @@ export function draftToClaimInput(
   - Confidence validation: trimmed value matches `/^\d{1,3}$/` and `Number(value)` is between 0 and 100 inclusive. Dates: non-null value matches `/^\d{4}-\d{2}-\d{2}$/`; blank/null date is allowed. URLs: trimmed value must parse as `http:` or `https:`. Blank/whitespace-only text/falsifier/publisher/excerpt/origin key are rejected. `sources` empty triggers only the "at least one" message (no per-source messages).
 - `draftToClaimInput` returns `null` whenever `captureDraftErrors(draft)` is non-empty. Otherwise it returns trimmed strings and `confidence: Number(draft.confidence.trim())`; each source tier is cast as `SourceTier` (guaranteed non-empty by validation), blank optional strings become `null` during draft construction/UI, and relations/strengths are passed through.
 
-- [ ] **Step 1: Write `src/domain/captureReview.test.ts` (failing)**
+- [x] **Step 1: Write `src/domain/captureReview.test.ts` (failing)**
 
 ```ts
 it('builds a draft from a proposal but leaves confidence and every tier empty')
@@ -244,21 +244,21 @@ it('trims text fields and converts the confidence string to a number')
 
 Assert the exact error messages and order from the pinned list, and assert a two-source draft with one tier blank returns `null` with exactly the missing-tier error for that source.
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/domain/captureReview.test.ts`
 Expected: FAIL — cannot resolve `./captureReview` (and missing new types).
 
-- [ ] **Step 3: Implement the types and `src/domain/captureReview.ts`**
+- [x] **Step 3: Implement the types and `src/domain/captureReview.ts`**
 
 Use only existing types and pure helpers. Do not import the capture parser into this module; expose the suggestion fields only via `CaptureClaimProposal` inputs.
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npx vitest run src/domain/captureReview.test.ts` and `npm run typecheck`
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/domain/types.ts src/domain/captureReview.ts src/domain/captureReview.test.ts

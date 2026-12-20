@@ -24,6 +24,26 @@ export interface EvidenceLink {
   id: string; claimId: string; sourceId: string; excerpt: string;
   relation: Relation; strength: Strength;
 }
+export interface EvidenceInput {
+  url: string;
+  publisher: string;
+  publishedAt: string | null;
+  archiveUrl: string | null;
+  tier: SourceTier;
+  originKey: string;
+  excerpt: string;
+  relation: Relation;
+  strength: Strength;
+}
+export interface ClaimWithEvidenceInput {
+  subjectId: string;
+  text: string;
+  dimension: Dimension;
+  volatility: Volatility;
+  confidence: number;
+  falsifier: string;
+  evidence: EvidenceInput[];
+}
 export type ResolutionKind = 'outcome' | 'retraction';
 export interface Resolution {
   id: string; claimId: string; kind: ResolutionKind; outcome: boolean | null;
