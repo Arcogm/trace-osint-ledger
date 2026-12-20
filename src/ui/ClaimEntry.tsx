@@ -1,9 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { createClaim, createEvidence, createSource } from '../db/repos';
+import { createClaimWithEvidence } from '../db/repos';
 import type {
   Dimension,
   Relation,
-  Source,
   SourceTier,
   Strength,
   Volatility,
@@ -176,41 +175,25 @@ export default function ClaimEntry({
     setSaving(true);
     setError(null);
     try {
-      const claim = await createClaim({
+      await createClaimWithEvidence({
         subjectId,
         text: text.trim(),
         dimension,
         volatility,
         confidence: confidenceNumber,
         falsifier: falsifier.trim(),
-      });
-
-      const sources: Source[] = [];
-      for (const row of rows) {
-        sources.push(
-          await createSource({
-            url: row.url.trim(),
-            publisher: row.publisher.trim(),
-            author: null,
-            publishedAt: row.publishedAt || null,
-            archiveUrl: row.archiveUrl.trim() || null,
-            tier: row.tier,
-            originKey: row.originKey.trim(),
-            notes: null,
-          }),
-        );
-      }
-
-      for (let index = 0; index < rows.length; index++) {
-        const row = rows[index];
-        await createEvidence({
-          claimId: claim.id,
-          sourceId: sources[index].id,
+        evidence: rows.map((row) => ({
+          url: row.url.trim(),
+          publisher: row.publisher.trim(),
+          publishedAt: row.publishedAt || null,
+          archiveUrl: row.archiveUrl.trim() || null,
+          tier: row.tier,
+          originKey: row.originKey.trim(),
           excerpt: row.excerpt.trim(),
           relation: row.relation,
           strength: row.strength,
-        });
-      }
+        })),
+      });
 
       const lastTier = rows[rows.length - 1].tier;
       setText('');

@@ -287,7 +287,7 @@ export async function createClaimWithEvidence(input: ClaimWithEvidenceInput): Pr
   - Keep `createClaim`, `createSource`, `createEvidence`, and all other repository functions unchanged for compatibility.
 - Refactor `src/ui/ClaimEntry.tsx`: replace the sequence of `createClaim` → `createSource` loop → `createEvidence` loop in `handleSubmit` with one call to `createClaimWithEvidence` mapped from the existing `rows`; keep `canSave` gating, trimming, field reset, last-tier carry-over, error message fallback, and `onSaved` behavior identical. Remove now-unused repo imports from that file.
 
-- [ ] **Step 1: Write `src/db/claims.test.ts` (failing)**
+- [x] **Step 1: Write `src/db/claims.test.ts` (failing)**
 
 ```ts
 it('creates a claim, its sources, and its evidence links in one transaction and loadDossier wires them back')
@@ -297,20 +297,20 @@ it('rolls back the claim and any earlier source rows when an inner write fails')
 
 Use `beforeEach(async () => { await db.delete(); await db.open(); })` and fake-indexeddb. Create a subject first with `createSubject`. For the rollback test, spy on `db.evidence.add` with `vi.spyOn(db.evidence, 'add').mockRejectedValueOnce(new Error('boom'))`, call `createClaimWithEvidence`, expect rejection, restore the spy, and assert `db.claims.count()`, `db.sources.count()`, and `db.evidence.count()` are all 0. If Dexie's spy behavior differs on this host, use an equivalent forced-failure injection inside the transaction while preserving the assertion that all three tables stay empty.
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/db/claims.test.ts`
 Expected: FAIL — `createClaimWithEvidence` missing.
 
-- [ ] **Step 3: Implement the repo function and refactor ClaimEntry**
+- [x] **Step 3: Implement the repo function and refactor ClaimEntry**
 
 Ensure all validation messages match the pinned list. Use sequential `add` calls inside the transaction (not outside) so rollback covers everything. For ClaimEntry, pass `author: null`/`notes: null` via the repo function (not in `EvidenceInput`).
 
-- [ ] **Step 4: Run to verify pass and manual ClaimEntry check**
+- [x] **Step 4: Run to verify pass and manual ClaimEntry check**
 
 Run: `npm test` and `npm run typecheck`; then run `npm run dev`, open the app, create or open a subject, add a claim with two evidence rows, save, and verify the claim appears with both evidence lines and the form resets while keeping the last-used tier. Confirm save stays disabled for blank text/falsifier or an empty excerpt. Stop the dev server and remove `dist/` or temp artifacts.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/db/repos.ts src/ui/ClaimEntry.tsx src/db/claims.test.ts

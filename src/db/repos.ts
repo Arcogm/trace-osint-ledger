@@ -1,6 +1,7 @@
 import { db } from './db';
 import type {
   Claim,
+  ClaimWithEvidenceInput,
   Dossier,
   EvidenceLink,
   Resolution,
@@ -13,6 +14,21 @@ import type { Workspace } from '../domain/workspace';
 
 const now = () => new Date().toISOString();
 const newId = () => crypto.randomUUID();
+
+const isHttpUrl = (value: string): boolean => {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const trimOptional = (value: string | null): string | null => {
+  if (value === null) return null;
+  const trimmed = value.trim();
+  return trimmed === '' ? null : trimmed;
+};
 
 export async function createSubject(i: Omit<Subject, 'id' | 'createdAt'>): Promise<Subject> {
   const subject: Subject = { ...i, id: newId(), createdAt: now() };
@@ -44,6 +60,83 @@ export async function createEvidence(i: Omit<EvidenceLink, 'id'>): Promise<Evide
   const evidence: EvidenceLink = { ...i, id: newId() };
   await db.evidence.add(evidence);
   return evidence;
+}
+
+export async function createClaimWithEvidence(input: ClaimWithEvidenceInput): Promise<Claim> {
+  const text = input.text.trim();
+  if (!text) throw new Error('claim text is required');
+  const falsifier = input.falsifier.trim();
+  if (!falsifier) throw new Error('falsifier is required');
+  if (!Number.isInteger(input.confidence) || input.confidence < 0 || input.confidence > 100) {
+    throw new Error('confidence must be an integer 0-100');
+  }
+  if (input.evidence.length === 0) throw new Error('claim requires at least one evidence link');
+
+  const evidence = input.evidence.map((item) => {
+    const url = item.url.trim();
+    if (!isHttpUrl(url)) throw new Error('evidence URL must be an http(s) URL');
+    const publisher = item.publisher.trim();
+    if (!publisher) throw new Error('evidence publisher is required');
+    const originKey = item.originKey.trim();
+    if (!originKey) throw new Error('evidence origin key is required');
+    const excerpt = item.excerpt.trim();
+    if (!excerpt) throw new Error('excerpt is required');
+    const publishedAt = trimOptional(item.publishedAt);
+    if (publishedAt !== null && !/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)) {
+      throw new Error('published date must be YYYY-MM-DD');
+    }
+    return {
+      url,
+      publisher,
+      publishedAt,
+      archiveUrl: trimOptional(item.archiveUrl),
+      tier: item.tier,
+      originKey,
+      excerpt,
+      relation: item.relation,
+      strength: item.strength,
+    };
+  });
+
+  const claim: Claim = {
+    id: newId(),
+    subjectId: input.subjectId,
+    text,
+    dimension: input.dimension,
+    volatility: input.volatility,
+    confidence: input.confidence,
+    falsifier,
+    createdAt: now(),
+  };
+
+  await db.transaction('rw', db.claims, db.sources, db.evidence, async () => {
+    await db.claims.add(claim);
+    for (const item of evidence) {
+      const source: Source = {
+        id: newId(),
+        url: item.url,
+        publisher: item.publisher,
+        author: null,
+        publishedAt: item.publishedAt,
+        retrievedAt: now(),
+        archiveUrl: item.archiveUrl,
+        tier: item.tier,
+        originKey: item.originKey,
+        notes: null,
+      };
+      await db.sources.add(source);
+      await db.evidence.add({
+        id: newId(),
+        claimId: claim.id,
+        sourceId: source.id,
+        excerpt: item.excerpt,
+        relation: item.relation,
+        strength: item.strength,
+      });
+    }
+  });
+
+  return claim;
 }
 
 export async function createResolution(i: Omit<Resolution, 'id' | 'decidedAt'>): Promise<Resolution> {
