@@ -93,8 +93,9 @@ docs/             design spec and implementation plans
 - Design spec — product intent, domain model, audit rules, calibration, retention, red-team mode, ethics constraints: [docs/superpowers/specs/2026-12-16-osint-evidence-ledger-design.md](docs/superpowers/specs/2026-12-16-osint-evidence-ledger-design.md)
 - Core ledger plan (goals 1, 2, 3, 6, 7): [docs/superpowers/plans/2026-12-16-trace-core-ledger.md](docs/superpowers/plans/2026-12-16-trace-core-ledger.md)
 - Drills and red-team plan (goals 4, 5): [docs/superpowers/plans/2026-12-18-trace-drills-redteam.md](docs/superpowers/plans/2026-12-18-trace-drills-redteam.md)
+- Assisted capture plan (phase two): [docs/superpowers/plans/2026-12-19-trace-assisted-capture.md](docs/superpowers/plans/2026-12-19-trace-assisted-capture.md)
 - Red-team pack JSON shape and authoring rules: [public/packs/README.md](public/packs/README.md)
-- Isolated task-runner prompts (one task per chat): [docs/superpowers/task-runner-prompt.md](docs/superpowers/task-runner-prompt.md) for the core ledger, [docs/superpowers/task-runner-prompt-plan2.md](docs/superpowers/task-runner-prompt-plan2.md) for drills and red-team
+- Isolated task-runner prompts (one task per chat): [docs/superpowers/task-runner-prompt.md](docs/superpowers/task-runner-prompt.md) for the core ledger, [docs/superpowers/task-runner-prompt-plan2.md](docs/superpowers/task-runner-prompt-plan2.md) for drills and red-team, [docs/superpowers/task-runner-prompt-plan3.md](docs/superpowers/task-runner-prompt-plan3.md) for assisted capture
 
 ## Non-goals
 
