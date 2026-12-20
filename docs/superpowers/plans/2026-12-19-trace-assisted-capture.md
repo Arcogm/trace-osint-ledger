@@ -108,7 +108,7 @@ export function parseCaptureFile(text: string): CaptureFile;
 - Each source: `url` must be a non-blank `http(s)` URL (validated with `new URL`, protocol `http:` or `https:`); `publisher`, `excerpt`, and `originKey` must be non-blank; `publishedAt` is `null` or matches `^\d{4}-\d{2}-\d{2}$`; `archiveUrl` is `null` or a valid `http(s)` URL; `relation` is `supports | contradicts`; `strength` is `direct | corroborating | circumstantial`; `suggestedTier` is `null` or one of the five `SourceTier` values.
 - Every validation failure other than the two pinned error messages throws `malformed capture file`. The parser returns the parsed values unchanged (UI review trims on save).
 
-- [ ] **Step 1: Write `src/domain/capture.test.ts` (failing)**
+- [x] **Step 1: Write `src/domain/capture.test.ts` (failing)**
 
 ```ts
 it('parses a valid capture file with multiple claims, sources, nulls, and suggestions')
@@ -124,21 +124,21 @@ it('rejects an empty-string subjectHint but accepts null or non-blank text')
 
 Use a valid fixture with a `subjectHint`, two claims (one with two sources), one `suggestedConfidence: null`, and one result assertion matching the fixture field-for-field. Include a boundary claim with `suggestedConfidence: 0` and `100` accepted, and `-1`, `101`, `50.5`, `"50"` rejected as malformed.
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `npx vitest run src/domain/capture.test.ts`
 Expected: FAIL — cannot resolve `./capture`.
 
-- [ ] **Step 3: Implement `src/domain/capture.ts`**
+- [x] **Step 3: Implement `src/domain/capture.ts`**
 
 Use small pure helpers (`isRecord`, `nonBlankString`, `isHttpUrl`, `isDateString`) mirroring the validation style in `src/domain/pack.ts`. No I/O, no clock reads.
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `npx vitest run src/domain/capture.test.ts` and `npm run typecheck`
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/domain/capture.ts src/domain/capture.test.ts
