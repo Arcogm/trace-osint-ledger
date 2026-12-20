@@ -344,11 +344,11 @@ git commit -m "feat: transactional claim creation with evidence"
   - When `remaining` becomes empty, show `All suggestions reviewed.`; the import button remains available for another file. Importing a new file replaces the capture file and remaining list.
 - No new CSS framework or dependency; reuse existing `.panel`, `.subject-form`, `.form-grid`, `.field`, `.field-hint`, `.error`, `.muted`, button classes and tokens. No App header changes.
 
-- [ ] **Step 1: Implement `src/ui/CaptureReview.tsx` and modify `src/ui/DossierView.tsx`**
+- [x] **Step 1: Implement `src/ui/CaptureReview.tsx` and modify `src/ui/DossierView.tsx`**
 
 Use stable `htmlFor` ids including the proposal id (e.g. `capture-${proposal.id}-confidence`) to avoid duplicate ids. Keep the source row list static per proposal (no add/remove row controls required; the reviewer can edit every proposed field or reject the whole candidate).
 
-- [ ] **Step 2: Verify by hand or headless browser**
+- [x] **Step 2: Verify by hand or headless browser**
 
 Run `npm run dev` and open the app (use a temp capture JSON file under `.cache/tmp/` and remove it afterward):
 - Open a subject dossier; the `Assisted capture` panel appears above the dimension sections.
@@ -360,7 +360,7 @@ Run `npm run dev` and open the app (use a temp capture JSON file under `.cache/t
 - Reload the page: the accepted claim persists; pending suggestions are gone (memory-only by design).
 - Stop the dev server; remove temp files, `dist/`, and any throwaway browser profile.
 
-- [ ] **Step 3: Build check and commit**
+- [x] **Step 3: Build check and commit**
 
 Run: `npm run typecheck && npm run build`
 

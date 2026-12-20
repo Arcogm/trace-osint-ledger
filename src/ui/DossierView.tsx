@@ -12,6 +12,7 @@ import type {
   Source,
 } from '../domain/types';
 import CalibrationPanel from './CalibrationPanel';
+import CaptureReview from './CaptureReview';
 import ClaimEntry from './ClaimEntry';
 import { useDossier } from './useDossier';
 
@@ -98,6 +99,8 @@ export default function DossierView({
           {exportReminder}
         </p>
       ) : null}
+
+      <CaptureReview subjectId={subjectId} onAccepted={reload} />
 
       {DIMENSIONS.map((dimension) => {
         const dimensionClaims = claims.filter((claim) => claim.dimension === dimension);
