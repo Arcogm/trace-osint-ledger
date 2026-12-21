@@ -40,7 +40,7 @@ export default function App() {
       const workspace = await exportWorkspace();
       const date = new Date().toISOString().slice(0, 10);
       downloadFile(
-        `trace-workspace-${date}.json`,
+        `tracey-workspace-${date}.json`,
         serializeWorkspace(workspace),
         'application/json',
       );
@@ -76,7 +76,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Trace</h1>
+        <h1>Tracey</h1>
         <div className="header-actions">
           <button type="button" onClick={() => setView({ kind: 'list' })}>
             Subjects

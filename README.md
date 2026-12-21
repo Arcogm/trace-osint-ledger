@@ -1,8 +1,8 @@
-# Trace
+# Tracey
 
 A local-first OSINT evidence ledger for one researcher: record claims about public subjects with tiered, excerpted evidence, audit what is weak, measure your own calibration honestly, export Markdown briefs, and retain the material through spaced-repetition drills and red-team packs.
 
-Trace is a ledger, not a search box. In OSINT the bottleneck is usually provenance and judgment, not collection: free-form notes lose where a fact came from, and summaries lose how strong the source is. Trace makes those things structural — every claim carries attached evidence, every source carries a tier and origin key, and the app's job is to name what is weak and show what is missing. There is no backend, no account, no API key, and no runtime network access: data stays in the browser, with JSON and Markdown exports for portability.
+Tracey is a ledger, not a search box. In OSINT the bottleneck is usually provenance and judgment, not collection: free-form notes lose where a fact came from, and summaries lose how strong the source is. Tracey makes those things structural — every claim carries attached evidence, every source carries a tier and origin key, and the app's job is to name what is weak and show what is missing. There is no backend, no account, no API key, and no runtime network access: data stays in the browser, with JSON and Markdown exports for portability.
 
 ## Features
 
@@ -38,7 +38,7 @@ Trace is a ledger, not a search box. In OSINT the bottleneck is usually provenan
 
 ### Assisted capture
 
-- **Versioned capture files as content** — an external research agent or the researcher writes a JSON capture file (`version: 1`) outside the app, then imports it locally through the **Assisted capture** panel inside a subject dossier. Trace reads local files only and makes no network, scraping, API-key, or in-app LLM calls. Invalid files are rejected with `malformed capture file` or `unsupported capture version` without changing the dossier. The format, rules, and example live in [docs/superpowers/capture-file-format.md](docs/superpowers/capture-file-format.md); a reusable external prompt lives in [docs/superpowers/capture-agent-prompt.md](docs/superpowers/capture-agent-prompt.md).
+- **Versioned capture files as content** — an external research agent or the researcher writes a JSON capture file (`version: 1`) outside the app, then imports it locally through the **Assisted capture** panel inside a subject dossier. Tracey reads local files only and makes no network, scraping, API-key, or in-app LLM calls. Invalid files are rejected with `malformed capture file` or `unsupported capture version` without changing the dossier. The format, rules, and example live in [docs/superpowers/capture-file-format.md](docs/superpowers/capture-file-format.md); a reusable external prompt lives in [docs/superpowers/capture-agent-prompt.md](docs/superpowers/capture-agent-prompt.md).
 - **Mandatory human gate** — `suggestedConfidence` and `suggestedTier` are hints only and never prefill the form. Each candidate opens with blank confidence and blank source tiers; the reviewer must set an integer confidence `0–100` and choose a tier for every source before **Accept claim** enables. Every proposed field stays editable, and validation errors name exactly what is missing.
 - **Atomic accept or discard** — **Accept claim** writes the claim, its sources, and its evidence links to the currently open subject in one Dexie transaction (sources store `author` and `notes` as `null`, like manual entry); **Reject** discards the candidate without writing anything. `subjectHint` is display-only and never selects or changes the open subject.
 - **Memory-only suggestions** — pending proposals and review edits live only in React state; importing a valid file adds no rows, and reloading the page clears unreviewed suggestions while accepted claims persist.
@@ -110,4 +110,4 @@ docs/             design spec, capture format and agent docs, and implementation
 
 ## Non-goals
 
-Trace deliberately does not include automatic web collection, crawling, API-key integrations, or in-app LLM calls; accounts, a server, sync, or multi-user features; automated fact-checking or claims of being a fact-checking authority; generated prose briefs; in-app pack authoring; or any computed verdict about a subject. It is an audit and retention tool, not a notes app with a database.
+Tracey deliberately does not include automatic web collection, crawling, API-key integrations, or in-app LLM calls; accounts, a server, sync, or multi-user features; automated fact-checking or claims of being a fact-checking authority; generated prose briefs; in-app pack authoring; or any computed verdict about a subject. It is an audit and retention tool, not a notes app with a database.
