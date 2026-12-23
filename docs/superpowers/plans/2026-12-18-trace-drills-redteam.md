@@ -1,8 +1,8 @@
-# Trace Drills and Red-Team Implementation Plan
+# Tracey Drills and Red-Team Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Turn the Trace ledger into something that sticks: spaced-repetition drills generated from each dossier, and a red-team mode where synthetic claims are marked real or fake, scored immediately, and missed tells become drill cards.
+**Goal:** Turn the Tracey ledger into something that sticks: spaced-repetition drills generated from each dossier, and a red-team mode where synthetic claims are marked real or fake, scored immediately, and missed tells become drill cards.
 
 **Architecture:** Pure domain modules (`drill.ts`, `pack.ts`) hold card generation, Leitner scheduling, pack validation, accuracy, and missed-card mapping; all are unit-tested with no browser. Dexie/IndexedDB gains two tables (`drillStates`, `attempts`) in a schema version-2 migration, and the workspace JSON becomes version 2 while parsing/upgrading version 1. React views remain thin: a global Drills view and a Red-team view loaded from bundled `public/packs/*.json` content or a picked file.
 

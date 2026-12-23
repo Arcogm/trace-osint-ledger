@@ -1,8 +1,8 @@
-# Trace capture file format (version 1)
+# Tracey capture file format (version 1)
 
 A capture file is content, not code. An external research agent, LLM, or the researcher
 writes it outside the app as a versioned JSON document; the researcher then imports it
-locally through the **Assisted capture** panel inside an open subject dossier. Trace reads
+locally through the **Assisted capture** panel inside an open subject dossier. Tracey reads
 the file only through the browser File API and makes no network calls, API calls, scraping,
 or in-app LLM calls.
 

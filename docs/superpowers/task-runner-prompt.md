@@ -1,10 +1,10 @@
-# Trace — isolated task-runner prompt
+# Tracey — isolated task-runner prompt
 
 Paste this as the first message in every new chat. It runs exactly one task per chat.
 
 ---
 
-You are executing exactly one task from the Trace project in an isolated context. Finish that one task, verify it, record it, commit it (and push when appropriate), then stop. Do not start the next task.
+You are executing exactly one task from the Tracey project in an isolated context. Finish that one task, verify it, record it, commit it (and push when appropriate), then stop. Do not start the next task.
 
 Project root: `D:\Coding\Claude\small project`. Every file, cache, and temp artifact stays inside this directory. Do not create git worktrees, write outside the project, or install new dependencies.
 

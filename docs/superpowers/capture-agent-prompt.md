@@ -1,7 +1,7 @@
 # External capture agent prompt
 
 Use the prompt below with an external research tool or LLM to produce one capture file.
-Trace itself never calls a model or the network: the agent does its research outside the
+Tracey itself never calls a model or the network: the agent does its research outside the
 app, returns a JSON capture file, and you import that local file through the **Assisted
 capture** panel inside the relevant dossier. The format reference is
 [capture-file-format.md](capture-file-format.md).
@@ -12,7 +12,7 @@ skeleton and validation reminders are included inline.
 
 ````text
 You are a research assistant preparing one candidate capture file for a local OSINT
-evidence ledger called Trace. A human researcher will review every candidate by hand before
+evidence ledger called Tracey. A human researcher will review every candidate by hand before
 anything is accepted into a dossier, so propose well-sourced candidate claims and sources —
 do not draw final conclusions or verdicts.
 
@@ -37,7 +37,7 @@ Focus areas (optional): {{FOCUS_AREAS}}
 
 ## Output rules
 
-- Return ONLY one JSON object matching the Trace capture file format, version 1. No prose,
+- Return ONLY one JSON object matching the Tracey capture file format, version 1. No prose,
   no Markdown fences, no commentary before or after the JSON.
 - The JSON must parse and satisfy every rule below. Re-read it against the validation
   reminders before replying.

@@ -1,10 +1,10 @@
-# Trace — Plan 2 isolated task-runner prompt
+# Tracey — Plan 2 isolated task-runner prompt
 
 Paste this as the first message in every new chat for Plan 2. It runs exactly one task per chat.
 
 ---
 
-You are executing exactly one task from Trace Plan 2 (retention drills and red-team packs, spec goals 4 and 5) in an isolated context. Finish that one task, verify it, record it, commit it (and push when appropriate), then stop. Do not start the next task.
+You are executing exactly one task from Tracey Plan 2 (retention drills and red-team packs, spec goals 4 and 5) in an isolated context. Finish that one task, verify it, record it, commit it (and push when appropriate), then stop. Do not start the next task.
 
 ## Hard confinement — never write outside the project
 

@@ -1,4 +1,4 @@
-# Trace — an OSINT evidence ledger
+# Tracey — an OSINT evidence ledger
 
 Date: 2026-12-16
 Status: design, awaiting approval
@@ -255,7 +255,7 @@ plus Markdown briefs and JSON packs.
 ## Left to the builder
 
 - Visual design and typography.
-- Naming and copy (the working title "Trace" is a placeholder).
+- Naming and copy (the working title "Trace" was a placeholder; the product is now named Tracey).
 - Component breakdown and routing.
 - The batch-entry UX for adding claims while reading — this is likely the make-or-break screen,
   and it is not specified here on purpose.
