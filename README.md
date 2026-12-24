@@ -107,6 +107,8 @@ docs/             design spec, capture format and agent docs, and implementation
 - External capture agent prompt (copy-paste, produces one capture file): [docs/superpowers/capture-agent-prompt.md](docs/superpowers/capture-agent-prompt.md)
 - Red-team pack JSON shape and authoring rules: [public/packs/README.md](public/packs/README.md)
 - Isolated task-runner prompts (one task per chat): [docs/superpowers/task-runner-prompt.md](docs/superpowers/task-runner-prompt.md) for the core ledger, [docs/superpowers/task-runner-prompt-plan2.md](docs/superpowers/task-runner-prompt-plan2.md) for drills and red-team, [docs/superpowers/task-runner-prompt-plan3.md](docs/superpowers/task-runner-prompt-plan3.md) for assisted capture
+- Assisted capture trial prompt (one real trial in a fresh chat, ending in a sourced brief): [docs/superpowers/capture-trial-prompt.md](docs/superpowers/capture-trial-prompt.md)
+- Documentation tidy-up prompt (product-name alignment and optional merged-branch cleanup): [docs/superpowers/tidy-up-prompt.md](docs/superpowers/tidy-up-prompt.md)
 
 ## Non-goals
 
