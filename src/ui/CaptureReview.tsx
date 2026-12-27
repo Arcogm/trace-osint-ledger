@@ -75,7 +75,13 @@ export default function CaptureReview({
 
   return (
     <section className="panel">
-      <h2>Assisted capture</h2>
+      <div className="panel-heading">
+        <h2>Assisted capture</h2>
+        <span className="stamp stamp-amber">Human review required</span>
+      </div>
+      <p className="panel-note">
+        Import a capture file. Nothing is filed until you verify it and accept it by hand.
+      </p>
       <div>
         <button type="button" onClick={() => fileInputRef.current?.click()}>
           Import capture file
@@ -100,8 +106,8 @@ export default function CaptureReview({
         </p>
       ) : null}
       {captureFile ? (
-        <div style={{ marginTop: 'var(--space-3)' }}>
-          <p style={{ margin: 0, fontWeight: 600 }}>{captureFile.title}</p>
+        <div className="capture-file-card">
+          <p className="capture-file-title">{captureFile.title}</p>
           {captureFile.subjectHint !== null ? (
             <p className="muted" style={{ marginTop: 'var(--space-1)' }}>
               Prepared for: {captureFile.subjectHint}
@@ -115,14 +121,7 @@ export default function CaptureReview({
         </p>
       ) : null}
       {captureFile && remaining.length > 0 ? (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'var(--space-4)',
-            marginTop: 'var(--space-4)',
-          }}
-        >
+        <div className="capture-queue">
           {remaining.map((proposal) => (
             <ProposalCard
               key={`${captureFile.id}:${proposal.id}`}
@@ -195,10 +194,7 @@ function ProposalCard({
   }
 
   return (
-    <fieldset
-      className="panel"
-      style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}
-    >
+    <fieldset className="panel proposal-card">
       <legend>Candidate claim</legend>
       <div className="field">
         <label htmlFor={`${idPrefix}-text`}>Claim text</label>
@@ -401,17 +397,7 @@ function ProposalCard({
       })}
 
       {errors.length > 0 ? (
-        <ul
-          className="error"
-          style={{
-            listStyle: 'none',
-            margin: 0,
-            padding: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'var(--space-1)',
-          }}
-        >
+        <ul className="error error-list">
           {errors.map((message) => (
             <li key={message}>{message}</li>
           ))}
@@ -422,7 +408,7 @@ function ProposalCard({
           {error}
         </p>
       ) : null}
-      <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+      <div className="proposal-actions">
         <button
           type="button"
           className="primary"

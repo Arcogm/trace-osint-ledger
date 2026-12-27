@@ -109,6 +109,7 @@ export default function DrillView({
           Back
         </button>
         <h2>Drills</h2>
+        <p className="dossier-meta">Retention protocol // Memory drills // Eyes only</p>
       </div>
       {loadError ? (
         <p className="error" role="alert">
@@ -128,19 +129,19 @@ export default function DrillView({
       {loading ? (
         <p className="muted">Loading drills…</p>
       ) : due.length === 0 ? (
-        loadError ? null : <p className="muted">Nothing due.</p>
+        loadError ? null : <p className="muted">Nothing due. The training deck is clear, Agent.</p>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        <div className="drill-list">
           {due.map((card) => (
-            <article
-              key={card.key}
-              className="panel"
-              style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}
-            >
-              <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontWeight: 600 }}>{card.prompt}</p>
+            <article key={card.key} className="panel drill-card">
+              <div className="drill-card-top">
+                <span className="claim-ref">Retention drill // Recall check</span>
+                <span className="stamp stamp-amber">Eyes only</span>
+              </div>
+              <p className="drill-prompt">{card.prompt}</p>
               {revealed.has(card.key) ? (
                 <>
-                  <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{card.answer}</p>
+                  <p className="drill-answer">{card.answer}</p>
                   <div className="header-actions">
                     <button
                       type="button"

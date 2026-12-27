@@ -212,7 +212,13 @@ export default function ClaimEntry({
 
   return (
     <section className="panel">
-      <h2>New claim</h2>
+      <div className="panel-heading">
+        <h2>New claim</h2>
+        <span className="stamp stamp-amber">Intake</span>
+      </div>
+      <p className="panel-note">
+        Log a piece of intelligence with at least one source. No excerpt, no evidence.
+      </p>
       <form className="subject-form" onSubmit={handleSubmit} noValidate>
         <div className="field">
           <label htmlFor="claim-text">Claim text</label>
