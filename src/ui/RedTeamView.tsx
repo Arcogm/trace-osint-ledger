@@ -151,6 +151,9 @@ export default function RedTeamView({
           style={{ display: 'none' }}
           aria-label="Pack file"
         />
+        <p className="dossier-meta">
+          Counter-intelligence // Disinformation triage // Synthetic subjects only
+        </p>
       </div>
       {packsError ? (
         <p className="error" role="alert">
@@ -173,7 +176,11 @@ export default function RedTeamView({
         packsError ? null : <p className="muted">No packs loaded.</p>
       ) : (
         <>
-          <section className="panel" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          <section className="panel">
+            <div className="panel-heading">
+              <h2>{selectedPack.title}</h2>
+              <span className="stamp stamp-red">Active operation</span>
+            </div>
             <div className="field">
               <label htmlFor="redteam-pack">Pack</label>
               <select id="redteam-pack" value={selectedPack.id} onChange={handleSelectChange}>
@@ -184,13 +191,12 @@ export default function RedTeamView({
                 ))}
               </select>
             </div>
-            <div>
-              <h2 style={{ margin: 0 }}>{selectedPack.title}</h2>
-              <p className="muted">
+            <div className="redteam-briefing">
+              <p className="redteam-subject">
                 {selectedPack.subject.name} · {selectedPack.subject.kind}
               </p>
-              <p>{selectedPack.subject.scopeNote}</p>
-              <p className="muted">
+              <p className="redteam-scope">{selectedPack.subject.scopeNote}</p>
+              <p className="redteam-accuracy">
                 {summary.total > 0
                   ? `Accuracy: ${Math.round(summary.accuracy * 100)}% (${summary.correct} of ${summary.total} attempts correct)`
                   : loadingAttempts
@@ -200,28 +206,54 @@ export default function RedTeamView({
             </div>
           </section>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+          <div className="intercept-list">
             {selectedPack.claims.map((claim) => {
               const reveal = revealed[claim.id];
               return (
-                <article
-                  key={claim.id}
-                  className="panel"
-                  style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}
-                >
-                  <p style={{ margin: 0, fontWeight: 600 }}>{claim.text}</p>
-                  <div className="muted" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-                    <div>{claim.source.publisher}</div>
-                    <div>{claim.source.url}</div>
-                    <div>{claim.source.publishedAt ?? 'undated'}</div>
-                    <div>Excerpt: "{claim.source.excerpt}"</div>
+                <article key={claim.id} className="panel intercept-card">
+                  <div className="intercept-topline">
+                    <span className="claim-ref">Intercept // Claim {claim.id}</span>
+                    <span
+                      className={`stamp ${
+                        reveal
+                          ? claim.truth === 'real'
+                            ? 'stamp-green'
+                            : 'stamp-red'
+                          : 'stamp-amber'
+                      }`}
+                    >
+                      {reveal ? `Truth: ${claim.truth}` : 'Evaluate'}
+                    </span>
+                  </div>
+                  <p className="claim-text">{claim.text}</p>
+                  <div className="source-sheet">
+                    <div>
+                      <span className="source-label">Publisher</span>
+                      {claim.source.publisher}
+                    </div>
+                    <div>
+                      <span className="source-label">URL</span>
+                      {claim.source.url}
+                    </div>
+                    <div>
+                      <span className="source-label">Published</span>
+                      {claim.source.publishedAt ?? 'undated'}
+                    </div>
+                    <blockquote className="evidence-excerpt">"{claim.source.excerpt}"</blockquote>
                   </div>
                   {reveal ? (
-                    <>
-                      <p style={{ margin: 0 }}>
-                        Truth: {claim.truth}. You were {reveal.correct ? 'correct' : 'wrong'}.
+                    <div
+                      className={`verdict-panel ${reveal.correct ? 'verdict-hit' : 'verdict-miss'}`}
+                    >
+                      <p className="verdict-line">
+                        <span className={`stamp ${reveal.correct ? 'stamp-green' : 'stamp-red'}`}>
+                          {reveal.correct ? 'Correct' : 'Wrong'}
+                        </span>
+                        <span>
+                          Truth: {claim.truth}. You were {reveal.correct ? 'correct' : 'wrong'}.
+                        </span>
                       </p>
-                      <p style={{ margin: 0 }}>{claim.tell}</p>
+                      <p>{claim.tell}</p>
                       {reveal.correct ? null : (
                         <p className="muted">This claim now appears as a drill card in Drills.</p>
                       )}
@@ -230,7 +262,7 @@ export default function RedTeamView({
                           Try again
                         </button>
                       </div>
-                    </>
+                    </div>
                   ) : (
                     <div className="header-actions">
                       <button

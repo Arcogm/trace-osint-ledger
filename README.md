@@ -50,6 +50,10 @@ Tracey is a ledger, not a search box. In OSINT the bottleneck is usually provena
 - **No computed conclusions** — the app never computes a lean, score, or verdict about a subject, and any displayed leaning keeps its evidence one click away.
 - **Synthetic red-team content only** — never real people or organizations presented as fake. Fake claims use synthetic publishers and dead URLs on reserved `.invalid` hosts; every URL in a pack uses reserved `.invalid` or `.example` hostnames.
 
+## Interface
+
+A cliché spy-dossier theme: dark briefing-room backdrop, aged-paper case-file panels with folder tabs, typewriter body text and serif headings, a crimson `TOP SECRET` classification banner, rotated status and severity stamps, a red reticle favicon, and confidence meters drawn as crimson warning stripes. The theme is CSS and decorative markup only — no extra runtime dependencies, external fonts, or network requests — and leaves ledger rules, exports, and brief output unchanged.
+
 ## Tech stack
 
 - Vite 7, React 19, TypeScript (strict)
@@ -93,6 +97,7 @@ src/domain/       pure, unit-tested rules (no browser, no clock reads)
 src/db/           Dexie schema (v1 -> v2 migration) and repository functions (incl. transactional claim creation)
 src/ui/           thin React views: subjects, dossier (with assisted-capture review), drills, red team
 src/test/         Vitest setup and minimal ambient declarations
+public/           favicon.svg — reticle favicon for the spy-dossier shell
 public/packs/     bundled red-team packs, manifest, and pack-format docs
 docs/             design spec, capture format and agent docs, and implementation plans
 ```
