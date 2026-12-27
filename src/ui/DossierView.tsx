@@ -2,13 +2,12 @@ import { useState, type FormEvent } from 'react';
 import { createResolution } from '../db/repos';
 import { auditDossier, type AuditFlag } from '../domain/audit';
 import { briefFilename, renderBrief } from '../domain/brief';
-import { latestResolution, resolveStatus } from '../domain/status';
+import { latestResolution, resolveStatus, type ClaimStatus } from '../domain/status';
 import type {
   Claim,
   Dimension,
   EvidenceLink,
   Resolution,
-  Severity,
   Source,
 } from '../domain/types';
 import CalibrationPanel from './CalibrationPanel';
@@ -18,10 +17,13 @@ import { useDossier } from './useDossier';
 
 const DIMENSIONS: Dimension[] = ['political', 'financial', 'behavioral', 'legal', 'affiliation'];
 
-const SEVERITY_COLOR: Record<Severity, string> = {
-  error: 'var(--danger)',
-  warning: '#9a6700',
-  note: 'var(--text-muted)',
+const STATUS_STAMP: Record<ClaimStatus, string> = {
+  open: 'stamp-amber',
+  supported: 'stamp-green',
+  contested: 'stamp-red',
+  retracted: 'stamp-muted',
+  resolved_true: 'stamp-green',
+  resolved_false: 'stamp-red',
 };
 
 const dimensionLabel = (dimension: Dimension): string =>
@@ -59,6 +61,7 @@ export default function DossierView({
             Back
           </button>
           <h2>Loading…</h2>
+          <p className="dossier-meta">Retrieving classified file // Stand by</p>
         </div>
         <p className="muted">Loading dossier…</p>
       </main>
@@ -90,9 +93,13 @@ export default function DossierView({
           Back
         </button>
         <h2>{subject.name}</h2>
+        <span className="stamp stamp-gold">Subject file</span>
         <button type="button" style={{ marginLeft: 'auto' }} onClick={handleExportBrief}>
           Export brief
         </button>
+        <p className="dossier-meta">
+          File opened {dateOnly(subject.createdAt)} // Kind: {subject.kind} // Clearance: eyes only
+        </p>
       </div>
       {exportReminder ? (
         <p className="muted" role="status">
@@ -106,14 +113,24 @@ export default function DossierView({
         const dimensionClaims = claims.filter((claim) => claim.dimension === dimension);
         return (
           <section className="panel" key={dimension}>
-            <h2>{dimensionLabel(dimension)}</h2>
+            <div className="panel-heading">
+              <h2>{dimensionLabel(dimension)}</h2>
+              <span
+                className={`stamp ${dimensionClaims.length > 0 ? 'stamp-muted' : 'stamp-amber'}`}
+              >
+                {dimensionClaims.length > 0
+                  ? `${dimensionClaims.length} ${dimensionClaims.length === 1 ? 'entry' : 'entries'}`
+                  : 'No intel'}
+              </span>
+            </div>
             {dimensionClaims.length === 0 ? (
               <p className="muted">No claims yet</p>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                {dimensionClaims.map((claim) => (
+              <div className="claim-list">
+                {dimensionClaims.map((claim, index) => (
                   <ClaimCard
                     key={claim.id}
+                    index={index + 1}
                     claim={claim}
                     evidence={evidence.filter((link) => link.claimId === claim.id)}
                     sourceById={sourceById}
@@ -135,6 +152,7 @@ export default function DossierView({
 }
 
 function ClaimCard({
+  index,
   claim,
   evidence,
   sourceById,
@@ -142,6 +160,7 @@ function ClaimCard({
   resolutions,
   onResolved,
 }: {
+  index: number;
   claim: Claim;
   evidence: EvidenceLink[];
   sourceById: Map<string, Source>;
@@ -152,58 +171,49 @@ function ClaimCard({
   const status = resolveStatus(claim.id, evidence, resolutions);
 
   return (
-    <article className="claim" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-      <p style={{ margin: 0, fontWeight: 600 }}>{claim.text}</p>
-      <p className="muted">
-        Confidence: {claim.confidence} · {status}
-      </p>
+    <article className="claim-card">
+      <div className="claim-topline">
+        <span className="claim-ref">Intel entry // {String(index).padStart(2, '0')}</span>
+        <span className={`stamp ${STATUS_STAMP[status]}`}>{status.replace(/_/g, ' ')}</span>
+      </div>
+      <p className="claim-text">{claim.text}</p>
+      <div className="claim-meta">
+        <span>Confidence: {claim.confidence}%</span>
+        <span className="confidence-meter" aria-hidden="true">
+          <span style={{ width: `${claim.confidence}%` }} />
+        </span>
+        <span>Volatility: {claim.volatility}</span>
+      </div>
       {evidence.length > 0 ? (
-        <ul
-          style={{
-            margin: 0,
-            paddingLeft: 'var(--space-5)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'var(--space-2)',
-          }}
-        >
+        <ul className="evidence-list">
           {evidence.map((link) => {
             const source = sourceById.get(link.sourceId);
             if (!source) return null;
             const published = source.publishedAt ? dateOnly(source.publishedAt) : 'undated';
             return (
-              <li key={link.id}>
-                <div>
-                  {source.tier} —{' '}
+              <li key={link.id} className="evidence-item">
+                <div className="evidence-line">
+                  <span className="tier-chip">{source.tier.replace(/_/g, ' ')}</span>
+                  <span className={`relation-chip relation-${link.relation}`}>{link.relation}</span>
+                  <span>{link.strength}</span>
                   <a href={source.url} target="_blank" rel="noreferrer">
                     {source.publisher}
-                  </a>{' '}
-                  — {published} — {link.relation}
+                  </a>
+                  <span>— {published}</span>
                 </div>
-                <div>Excerpt: "{link.excerpt}"</div>
+                <blockquote className="evidence-excerpt">"{link.excerpt}"</blockquote>
               </li>
             );
           })}
         </ul>
       ) : null}
       {flags.length > 0 ? (
-        <ul
-          style={{
-            listStyle: 'none',
-            margin: 0,
-            padding: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'var(--space-1)',
-          }}
-        >
+        <ul className="flag-list">
           {flags.map((flag) => (
-            <li
-              key={flag.code}
-              className={`flag flag-${flag.severity}`}
-              style={{ color: SEVERITY_COLOR[flag.severity], fontWeight: 600 }}
-            >
-              {flag.code} ({flag.severity}): {flag.message}
+            <li key={flag.code} className={`flag flag-${flag.severity}`}>
+              <span className="flag-code">{flag.code}</span>
+              <span className="flag-severity">[{flag.severity}]</span>
+              <span className="flag-message">{flag.message}</span>
             </li>
           ))}
         </ul>

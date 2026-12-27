@@ -90,7 +90,13 @@ export default function SubjectList({
   return (
     <main className="app-main">
       <section className="panel">
-        <h2>New subject</h2>
+        <div className="panel-heading">
+          <h2>New subject</h2>
+          <span className="stamp stamp-amber">Unfiled</span>
+        </div>
+        <p className="panel-note">
+          Open a case file on a public entity. Every claim needs a source you can trace.
+        </p>
         <form className="subject-form" onSubmit={handleSubmit}>
           <div className="form-grid">
             <div className="field">
@@ -155,18 +161,24 @@ export default function SubjectList({
       </section>
 
       <section className="panel">
-        <h2>Subjects</h2>
+        <div className="panel-heading">
+          <h2>Subjects</h2>
+          <span className={`stamp ${items.length > 0 ? 'stamp-red' : 'stamp-muted'}`}>
+            {items.length} {items.length === 1 ? 'file' : 'files'}
+          </span>
+        </div>
         {items.length === 0 ? (
-          <p className="muted">No subjects yet.</p>
+          <p className="muted">No subjects yet. The filing cabinet is empty.</p>
         ) : (
           <ul className="subject-list">
-            {items.map(({ subject, claimCount }) => (
+            {items.map(({ subject, claimCount }, index) => (
               <li key={subject.id}>
                 <button
                   type="button"
                   className="subject-row"
                   onClick={() => onOpen(subject.id)}
                 >
+                  <span className="case-number">File // {String(index + 1).padStart(2, '0')}</span>
                   <span className="subject-name">{subject.name}</span>
                   <span className="subject-kind">{subject.kind}</span>
                   <span className="subject-count">
