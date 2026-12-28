@@ -196,16 +196,21 @@ export async function loadDossier(subjectId: string): Promise<Dossier> {
 export async function deleteSubject(subjectId: string): Promise<void> {
   await db.transaction(
     'rw',
-    db.subjects,
-    db.claims,
-    db.evidence,
-    db.resolutions,
-    db.drillStates,
+    [db.subjects, db.claims, db.sources, db.evidence, db.resolutions, db.drillStates],
     async () => {
       const claimIds = (await db.claims.where('subjectId').equals(subjectId).primaryKeys()) as string[];
 
       if (claimIds.length) {
+        const evidence = await db.evidence.where('claimId').anyOf(claimIds).toArray();
+        const sourceIds = [...new Set(evidence.map((e) => e.sourceId))];
         await db.evidence.where('claimId').anyOf(claimIds).delete();
+        if (sourceIds.length) {
+          const stillReferenced = new Set(
+            (await db.evidence.where('sourceId').anyOf(sourceIds).toArray()).map((e) => e.sourceId),
+          );
+          const orphaned = sourceIds.filter((id) => !stillReferenced.has(id));
+          if (orphaned.length) await db.sources.bulkDelete(orphaned);
+        }
         await db.resolutions.where('claimId').anyOf(claimIds).delete();
         await db.claims.bulkDelete(claimIds);
       }

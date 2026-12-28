@@ -19,7 +19,7 @@ it('loads a dossier with claims, evidence, sources and resolutions wired togethe
   expect(d.resolutions[0].outcome).toBe(true);
 });
 
-it('cascades deletes from subject to claims, evidence and resolutions', async () => {
+it('cascades deletes from subject to claims, evidence, resolutions and orphaned sources', async () => {
   const subject = await repos.createSubject({ kind: 'company', name: 'Acme', aliases: [], identifiers: {}, scopeNote: 'test' });
   const claim = await repos.createClaim({ subjectId: subject.id, text: 't', dimension: 'financial', volatility: 'static', confidence: 50, falsifier: 'f' });
   const source = await repos.createSource({ url: 'https://a.test', publisher: 'A', author: null, publishedAt: null, archiveUrl: null, tier: 'secondary', originKey: 'a.test', notes: null });
@@ -27,7 +27,29 @@ it('cascades deletes from subject to claims, evidence and resolutions', async ()
   await repos.createResolution({ claimId: claim.id, kind: 'retraction', outcome: null, rationale: 'pulled', supersedesId: null });
 
   await repos.deleteSubject(subject.id);
+  expect(await db.subjects.count()).toBe(0);
   expect(await db.claims.count()).toBe(0);
   expect(await db.evidence.count()).toBe(0);
   expect(await db.resolutions.count()).toBe(0);
+  expect(await db.sources.count()).toBe(0);
+});
+
+it('keeps sources that are still referenced by another subject when deleting a subject', async () => {
+  const doomed = await repos.createSubject({ kind: 'company', name: 'Acme', aliases: [], identifiers: {}, scopeNote: 'test' });
+  const doomedClaim = await repos.createClaim({ subjectId: doomed.id, text: 'doomed', dimension: 'financial', volatility: 'static', confidence: 50, falsifier: 'f' });
+  const keeper = await repos.createSubject({ kind: 'company', name: 'Globex', aliases: [], identifiers: {}, scopeNote: 'test' });
+  const keeperClaim = await repos.createClaim({ subjectId: keeper.id, text: 'kept', dimension: 'financial', volatility: 'static', confidence: 50, falsifier: 'f' });
+
+  const sharedSource = await repos.createSource({ url: 'https://shared.test', publisher: 'Shared', author: null, publishedAt: null, archiveUrl: null, tier: 'primary', originKey: 'shared.test', notes: null });
+  const doomedSource = await repos.createSource({ url: 'https://doomed.test', publisher: 'Doomed', author: null, publishedAt: null, archiveUrl: null, tier: 'secondary', originKey: 'doomed.test', notes: null });
+  await repos.createEvidence({ claimId: doomedClaim.id, sourceId: sharedSource.id, excerpt: 's', relation: 'supports', strength: 'direct' });
+  await repos.createEvidence({ claimId: doomedClaim.id, sourceId: doomedSource.id, excerpt: 'd', relation: 'supports', strength: 'direct' });
+  await repos.createEvidence({ claimId: keeperClaim.id, sourceId: sharedSource.id, excerpt: 'k', relation: 'supports', strength: 'direct' });
+
+  await repos.deleteSubject(doomed.id);
+
+  expect(await db.claims.count()).toBe(1);
+  expect(await db.evidence.count()).toBe(1);
+  const remainingSources = await db.sources.toArray();
+  expect(remainingSources.map((s) => s.id)).toEqual([sharedSource.id]);
 });
