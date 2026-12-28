@@ -85,11 +85,15 @@ export async function createClaimWithEvidence(input: ClaimWithEvidenceInput): Pr
     if (publishedAt !== null && !/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)) {
       throw new Error('published date must be YYYY-MM-DD');
     }
+    const archiveUrl = trimOptional(item.archiveUrl);
+    if (archiveUrl !== null && !isHttpUrl(archiveUrl)) {
+      throw new Error('archive URL must be an http(s) URL');
+    }
     return {
       url,
       publisher,
       publishedAt,
-      archiveUrl: trimOptional(item.archiveUrl),
+      archiveUrl,
       tier: item.tier,
       originKey,
       excerpt,

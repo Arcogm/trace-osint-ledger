@@ -173,6 +173,36 @@ it('rejects missing evidence, blank text, blank falsifier, blank publisher/origi
   expect(await db.evidence.count()).toBe(0);
 });
 
+it('rejects a non-http(s) archive URL without writing any rows', async () => {
+  const subject = await addSubject();
+  const base = validInput(subject.id);
+  const baseEvidence = base.evidence[0];
+
+  for (const archiveUrl of ['not a url', 'ftp://archive.example/x', 'javascript:alert(1)']) {
+    await expect(
+      repos.createClaimWithEvidence({ ...base, evidence: [{ ...baseEvidence, archiveUrl }] }),
+    ).rejects.toThrow(new Error('archive URL must be an http(s) URL'));
+  }
+
+  expect(await db.claims.count()).toBe(0);
+  expect(await db.sources.count()).toBe(0);
+  expect(await db.evidence.count()).toBe(0);
+});
+
+it('treats a whitespace-only archive URL as absent', async () => {
+  const subject = await addSubject();
+  const base = validInput(subject.id);
+
+  await repos.createClaimWithEvidence({
+    ...base,
+    evidence: [{ ...base.evidence[0], archiveUrl: '   ' }],
+  });
+
+  const dossier = await repos.loadDossier(subject.id);
+  expect(dossier.sources).toHaveLength(1);
+  expect(dossier.sources[0].archiveUrl).toBeNull();
+});
+
 it('rolls back the claim and any earlier source rows when an inner write fails', async () => {
   const subject = await addSubject();
   const input = validInput(subject.id);

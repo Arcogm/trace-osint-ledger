@@ -125,7 +125,12 @@ export default function ClaimEntry({
     confidenceNumber <= 100;
   const rowsReady =
     rows.length > 0 &&
-    rows.every((row) => isHttpUrl(row.url) && row.excerpt.trim() !== '');
+    rows.every(
+      (row) =>
+        isHttpUrl(row.url) &&
+        row.excerpt.trim() !== '' &&
+        (row.archiveUrl.trim() === '' || isHttpUrl(row.archiveUrl)),
+    );
   const canSave =
     !saving &&
     text.trim() !== '' &&
@@ -352,6 +357,7 @@ export default function ClaimEntry({
                 value={row.archiveUrl}
                 onChange={(event) => updateRow(index, { archiveUrl: event.target.value })}
               />
+              <span className="field-hint">Optional; must be an http(s) URL.</span>
             </div>
             <div className="field">
               <label htmlFor={`evidence-${index}-excerpt`}>Excerpt</label>
