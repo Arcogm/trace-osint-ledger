@@ -53,3 +53,37 @@ it('keeps sources that are still referenced by another subject when deleting a s
   const remainingSources = await db.sources.toArray();
   expect(remainingSources.map((s) => s.id)).toEqual([sharedSource.id]);
 });
+
+it('deletes a subject with zero claims cleanly and treats a repeat delete as a no-op', async () => {
+  const empty = await repos.createSubject({ kind: 'company', name: 'Empty', aliases: [], identifiers: {}, scopeNote: 'test' });
+  const keeper = await repos.createSubject({ kind: 'company', name: 'Globex', aliases: [], identifiers: {}, scopeNote: 'test' });
+  const keeperClaim = await repos.createClaim({ subjectId: keeper.id, text: 'kept', dimension: 'financial', volatility: 'static', confidence: 50, falsifier: 'f' });
+  const keeperSource = await repos.createSource({ url: 'https://kept.test', publisher: 'Kept', author: null, publishedAt: null, archiveUrl: null, tier: 'primary', originKey: 'kept.test', notes: null });
+  const keeperEvidence = await repos.createEvidence({ claimId: keeperClaim.id, sourceId: keeperSource.id, excerpt: 'k', relation: 'supports', strength: 'direct' });
+  const keeperResolution = await repos.createResolution({ claimId: keeperClaim.id, kind: 'outcome', outcome: true, rationale: 'kept', supersedesId: null });
+
+  await repos.saveDrillState({ cardKey: `subject:${empty.id}:single-origin`, box: 1, dueAt: '2026-12-19T00:00:00.000Z', lastResult: 'wrong' });
+  await repos.saveDrillState({ cardKey: `claim:${keeperClaim.id}:evidence`, box: 2, dueAt: '2026-12-19T00:00:00.000Z', lastResult: 'correct' });
+
+  await repos.deleteSubject(empty.id);
+
+  expect(await db.subjects.toArray()).toEqual([keeper]);
+  expect(await db.claims.toArray()).toEqual([keeperClaim]);
+  expect(await db.sources.toArray()).toEqual([keeperSource]);
+  expect(await db.evidence.toArray()).toEqual([keeperEvidence]);
+  expect(await db.resolutions.toArray()).toEqual([keeperResolution]);
+  expect(await repos.listDrillStates()).toEqual([
+    { cardKey: `claim:${keeperClaim.id}:evidence`, box: 2, dueAt: '2026-12-19T00:00:00.000Z', lastResult: 'correct' },
+  ]);
+
+  await repos.deleteSubject(empty.id);
+
+  expect(await db.subjects.toArray()).toEqual([keeper]);
+  expect(await db.claims.toArray()).toEqual([keeperClaim]);
+  expect(await db.sources.toArray()).toEqual([keeperSource]);
+  expect(await db.evidence.toArray()).toEqual([keeperEvidence]);
+  expect(await db.resolutions.toArray()).toEqual([keeperResolution]);
+  expect(await repos.listDrillStates()).toEqual([
+    { cardKey: `claim:${keeperClaim.id}:evidence`, box: 2, dueAt: '2026-12-19T00:00:00.000Z', lastResult: 'correct' },
+  ]);
+});
