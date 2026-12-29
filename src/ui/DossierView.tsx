@@ -50,7 +50,7 @@ export default function DossierView({
   subjectId: string;
   onBack: () => void;
 }) {
-  const { dossier, reload } = useDossier(subjectId);
+  const { dossier, error, reload } = useDossier(subjectId);
   const [exportReminder, setExportReminder] = useState<string | null>(null);
 
   if (!dossier) {
@@ -60,10 +60,25 @@ export default function DossierView({
           <button type="button" onClick={onBack}>
             Back
           </button>
-          <h2>Loading…</h2>
-          <p className="dossier-meta">Retrieving classified file // Stand by</p>
+          <h2>{error ? 'Dossier unavailable' : 'Loading…'}</h2>
+          <p className="dossier-meta">
+            {error
+              ? 'Classified file could not be retrieved'
+              : 'Retrieving classified file // Stand by'}
+          </p>
         </div>
-        <p className="muted">Loading dossier…</p>
+        {error ? (
+          <>
+            <p className="error" role="alert">
+              {error}
+            </p>
+            <button type="button" onClick={reload}>
+              Retry
+            </button>
+          </>
+        ) : (
+          <p className="muted">Loading dossier…</p>
+        )}
       </main>
     );
   }
