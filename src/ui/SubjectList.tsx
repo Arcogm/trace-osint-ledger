@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { db } from '../db/db';
-import { createSubject, listSubjects } from '../db/repos';
+import { createSubject, deleteSubject, listSubjects } from '../db/repos';
 import type { Subject, SubjectKind } from '../domain/types';
 
 const SUBJECT_KINDS: SubjectKind[] = ['company', 'organization', 'politician', 'government_body'];
@@ -38,6 +38,7 @@ export default function SubjectList({
   const [identifiers, setIdentifiers] = useState('');
   const [scopeNote, setScopeNote] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
 
   async function load() {
     const [subjects, claims] = await Promise.all([listSubjects(), db.claims.toArray()]);
@@ -82,6 +83,22 @@ export default function SubjectList({
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create subject');
+    }
+  }
+
+  async function handleDelete(subject: Subject, claimCount: number) {
+    const claimLabel = `${claimCount} ${claimCount === 1 ? 'claim' : 'claims'}`;
+    const confirmed = window.confirm(
+      `Delete "${subject.name}"? This permanently removes the subject, its ${claimLabel}, evidence, resolutions, and drill progress.`,
+    );
+    if (!confirmed) return;
+
+    setListError(null);
+    try {
+      await deleteSubject(subject.id);
+      await load();
+    } catch (err) {
+      setListError(err instanceof Error ? err.message : 'Could not delete subject');
     }
   }
 
@@ -167,12 +184,17 @@ export default function SubjectList({
             {items.length} {items.length === 1 ? 'file' : 'files'}
           </span>
         </div>
+        {listError ? (
+          <p className="error" role="alert">
+            {listError}
+          </p>
+        ) : null}
         {items.length === 0 ? (
           <p className="muted">No subjects yet. The filing cabinet is empty.</p>
         ) : (
           <ul className="subject-list">
             {items.map(({ subject, claimCount }, index) => (
-              <li key={subject.id}>
+              <li key={subject.id} className="subject-item">
                 <button
                   type="button"
                   className="subject-row"
@@ -184,6 +206,14 @@ export default function SubjectList({
                   <span className="subject-count">
                     {claimCount} {claimCount === 1 ? 'claim' : 'claims'}
                   </span>
+                </button>
+                <button
+                  type="button"
+                  className="subject-delete"
+                  aria-label={`Delete ${subject.name}`}
+                  onClick={() => void handleDelete(subject, claimCount)}
+                >
+                  Delete
                 </button>
               </li>
             ))}
