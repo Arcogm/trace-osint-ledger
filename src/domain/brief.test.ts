@@ -271,3 +271,15 @@ it('names files YYYY-MM-DD-<slug>.md and slugs non-alphanumerics to hyphens', ()
     '2026-12-16-acme-co-holdings.md',
   );
 });
+
+it('strips diacritics when slugging so accented names keep their letters', () => {
+  expect(briefFilename(subject({ name: 'Peña & Müller' }), new Date('2026-12-16T00:00:00Z'))).toBe(
+    '2026-12-16-pena-muller.md',
+  );
+});
+
+it('falls back to "subject" when a name has no ASCII alphanumerics', () => {
+  const when = new Date('2026-12-16T00:00:00Z');
+  expect(briefFilename(subject({ name: '株式会社' }), when)).toBe('2026-12-16-subject.md');
+  expect(briefFilename(subject({ name: '!!!' }), when)).toBe('2026-12-16-subject.md');
+});

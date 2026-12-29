@@ -11,6 +11,8 @@ const dateOnly = (value: string): string => value.slice(0, 10);
 
 const slugify = (value: string): string =>
   value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
@@ -103,5 +105,6 @@ export function renderBrief(input: {
 }
 
 export function briefFilename(subject: Subject, now: Date): string {
-  return `${dateOnly(now.toISOString())}-${slugify(subject.name)}.md`;
+  const slug = slugify(subject.name) || 'subject';
+  return `${dateOnly(now.toISOString())}-${slug}.md`;
 }
