@@ -41,17 +41,22 @@ export default function SubjectList({
   const [listError, setListError] = useState<string | null>(null);
 
   async function load() {
-    const [subjects, claims] = await Promise.all([listSubjects(), db.claims.toArray()]);
-    const counts = new Map<string, number>();
-    for (const claim of claims) {
-      counts.set(claim.subjectId, (counts.get(claim.subjectId) ?? 0) + 1);
+    setListError(null);
+    try {
+      const [subjects, claims] = await Promise.all([listSubjects(), db.claims.toArray()]);
+      const counts = new Map<string, number>();
+      for (const claim of claims) {
+        counts.set(claim.subjectId, (counts.get(claim.subjectId) ?? 0) + 1);
+      }
+      setItems(
+        subjects.map((subject) => ({
+          subject,
+          claimCount: counts.get(subject.id) ?? 0,
+        })),
+      );
+    } catch (err) {
+      setListError(err instanceof Error ? err.message : 'Could not load subjects');
     }
-    setItems(
-      subjects.map((subject) => ({
-        subject,
-        claimCount: counts.get(subject.id) ?? 0,
-      })),
-    );
   }
 
   useEffect(() => {
@@ -185,12 +190,19 @@ export default function SubjectList({
           </span>
         </div>
         {listError ? (
-          <p className="error" role="alert">
-            {listError}
-          </p>
+          <>
+            <p className="error" role="alert">
+              {listError}
+            </p>
+            <button type="button" onClick={() => void load()}>
+              Retry
+            </button>
+          </>
         ) : null}
         {items.length === 0 ? (
-          <p className="muted">No subjects yet. The filing cabinet is empty.</p>
+          listError ? null : (
+            <p className="muted">No subjects yet. The filing cabinet is empty.</p>
+          )
         ) : (
           <ul className="subject-list">
             {items.map(({ subject, claimCount }, index) => (
