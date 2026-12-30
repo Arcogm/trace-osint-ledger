@@ -56,6 +56,48 @@ describe('SubjectList', () => {
     vi.restoreAllMocks();
   });
 
+  it('shows the load error and recovers when Retry succeeds', async () => {
+    const firstLoad = deferred<Subject[]>();
+    const retryLoad = deferred<Subject[]>();
+    vi.mocked(listSubjects)
+      .mockReturnValueOnce(firstLoad.promise)
+      .mockReturnValueOnce(retryLoad.promise);
+
+    await act(async () => {
+      root.render(<SubjectList onOpen={() => {}} />);
+    });
+
+    expect(listSubjects).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      firstLoad.reject(new Error('Could not read subjects: storage unavailable'));
+    });
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      'Could not read subjects: storage unavailable',
+    );
+    expect(container.textContent).not.toContain('No subjects yet. The filing cabinet is empty.');
+    const retryButton = Array.from(container.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Retry',
+    );
+    expect(retryButton).toBeDefined();
+
+    await act(async () => {
+      retryButton?.click();
+    });
+
+    expect(listSubjects).toHaveBeenCalledTimes(2);
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+
+    await act(async () => {
+      retryLoad.resolve([subject]);
+    });
+
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(container.textContent).toContain('Acme Holdings');
+    expect(container.textContent).toContain('0 claims');
+  });
+
   it('shows the delete error and recovers when a later delete succeeds', async () => {
     const initialLoad = deferred<Subject[]>();
     vi.mocked(listSubjects).mockReturnValueOnce(initialLoad.promise);
