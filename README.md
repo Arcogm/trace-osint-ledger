@@ -58,7 +58,7 @@ A cliché spy-dossier theme: dark briefing-room backdrop, aged-paper case-file p
 
 - Vite 7, React 19, TypeScript (strict)
 - Dexie 4 over IndexedDB for local persistence (schema version 2)
-- Vitest 3 with `fake-indexeddb` for pure-domain unit tests; UI verified by hand
+- Vitest 3 with `fake-indexeddb` for pure-domain unit tests and `jsdom` for React component tests
 - Runtime dependencies limited to `react`, `react-dom`, and `dexie`
 
 ## Getting started
