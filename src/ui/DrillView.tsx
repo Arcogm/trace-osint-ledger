@@ -66,6 +66,12 @@ export default function DrillView({
     };
   }, [packs, reloadToken]);
 
+  function handleRetryLoad() {
+    setLoadError(null);
+    setLoading(true);
+    setReloadToken((token) => token + 1);
+  }
+
   function handleReveal(cardKey: string) {
     setActionError(null);
     setRevealed((current) => {
@@ -112,9 +118,14 @@ export default function DrillView({
         <p className="dossier-meta">Retention protocol // Memory drills // Eyes only</p>
       </div>
       {loadError ? (
-        <p className="error" role="alert">
-          {loadError}
-        </p>
+        <>
+          <p className="error" role="alert">
+            {loadError}
+          </p>
+          <button type="button" onClick={handleRetryLoad}>
+            Retry
+          </button>
+        </>
       ) : null}
       {actionError ? (
         <p className="error" role="alert">

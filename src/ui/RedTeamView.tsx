@@ -30,6 +30,7 @@ export default function RedTeamView({
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [loadingAttempts, setLoadingAttempts] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState('');
   const [revealed, setRevealed] = useState<Record<string, Reveal>>({});
@@ -60,11 +61,17 @@ export default function RedTeamView({
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadToken]);
 
   useEffect(() => {
     setRevealed({});
   }, [selectedPackId]);
+
+  function handleRetryLoad() {
+    setLoadError(null);
+    setLoadingAttempts(true);
+    setReloadToken((token) => token + 1);
+  }
 
   async function handleVerdict(pack: Pack, claim: PackClaim, verdict: Verdict) {
     if (savingClaimId !== null) return;
@@ -161,9 +168,14 @@ export default function RedTeamView({
         </p>
       ) : null}
       {loadError ? (
-        <p className="error" role="alert">
-          {loadError}
-        </p>
+        <>
+          <p className="error" role="alert">
+            {loadError}
+          </p>
+          <button type="button" onClick={handleRetryLoad}>
+            Retry
+          </button>
+        </>
       ) : null}
       {actionError ? (
         <p className="error" role="alert">
