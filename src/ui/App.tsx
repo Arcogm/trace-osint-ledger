@@ -26,7 +26,7 @@ function downloadFile(filename: string, content: string, type: string) {
 }
 
 export default function App() {
-  const { packs, loading: packsLoading, error: packsError, addPack } = usePacks();
+  const { packs, loading: packsLoading, error: packsError, addPack, retry } = usePacks();
   const [view, setView] = useState<View>({ kind: 'list' });
   const [listRefresh, setListRefresh] = useState(0);
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
@@ -163,6 +163,7 @@ export default function App() {
           packs={packs}
           packsLoading={packsLoading}
           packsError={packsError}
+          onRetryPacks={retry}
           onAddPack={addPack}
           onBack={() => setView({ kind: 'list' })}
         />

@@ -18,12 +18,14 @@ export default function RedTeamView({
   packs,
   packsLoading,
   packsError,
+  onRetryPacks,
   onAddPack,
   onBack,
 }: {
   packs: Pack[];
   packsLoading: boolean;
   packsError: string | null;
+  onRetryPacks: () => void;
   onAddPack: (pack: Pack) => void;
   onBack: () => void;
 }) {
@@ -163,9 +165,14 @@ export default function RedTeamView({
         </p>
       </div>
       {packsError ? (
-        <p className="error" role="alert">
-          {packsError}
-        </p>
+        <>
+          <p className="error" role="alert">
+            {packsError}
+          </p>
+          <button type="button" onClick={onRetryPacks}>
+            Retry
+          </button>
+        </>
       ) : null}
       {loadError ? (
         <>

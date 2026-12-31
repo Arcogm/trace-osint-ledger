@@ -66,6 +66,7 @@ describe('RedTeamView', () => {
           packs={[pack]}
           packsLoading={false}
           packsError={null}
+          onRetryPacks={() => {}}
           onAddPack={() => {}}
           onBack={() => {}}
         />,
@@ -101,5 +102,54 @@ describe('RedTeamView', () => {
     expect(container.querySelector('[role="alert"]')).toBeNull();
     expect(container.textContent).toContain('Cinderbrook Freight');
     expect(container.textContent).toContain('No attempts yet.');
+  });
+
+  it('shows the pack load error and recovers when Retry is clicked', async () => {
+    vi.mocked(listAttempts).mockResolvedValue([]);
+    const onRetryPacks = vi.fn();
+
+    await act(async () => {
+      root.render(
+        <RedTeamView
+          packs={[]}
+          packsLoading={false}
+          packsError="failed to load /packs/index.json (503)"
+          onRetryPacks={onRetryPacks}
+          onAddPack={() => {}}
+          onBack={() => {}}
+        />,
+      );
+    });
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      'failed to load /packs/index.json (503)',
+    );
+    expect(container.textContent).not.toContain('No packs loaded.');
+    const retryButton = Array.from(container.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Retry',
+    );
+    expect(retryButton).toBeDefined();
+
+    await act(async () => {
+      retryButton?.click();
+    });
+
+    expect(onRetryPacks).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      root.render(
+        <RedTeamView
+          packs={[pack]}
+          packsLoading={false}
+          packsError={null}
+          onRetryPacks={onRetryPacks}
+          onAddPack={() => {}}
+          onBack={() => {}}
+        />,
+      );
+    });
+
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(container.textContent).toContain('Cinderbrook Freight');
   });
 });
