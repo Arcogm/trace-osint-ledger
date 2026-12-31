@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { parsePack, parsePackManifest, type Pack } from '../domain/pack';
 
 async function fetchText(path: string): Promise<string> {
@@ -12,10 +12,13 @@ export function usePacks(): {
   loading: boolean;
   error: string | null;
   addPack: (pack: Pack) => void;
+  retry: () => void;
 } {
-  const [packs, setPacks] = useState<Pack[]>([]);
+  const [loadedPacks, setLoadedPacks] = useState<Pack[]>([]);
+  const [importedPacks, setImportedPacks] = useState<Pack[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -28,7 +31,8 @@ export function usePacks(): {
           loaded.push(parsePack(await fetchText(`/packs/${filename}`)));
         }
         if (!active) return;
-        setPacks(loaded);
+        setLoadedPacks(loaded);
+        setError(null);
       } catch (err) {
         if (!active) return;
         setError(err instanceof Error ? err.message : String(err));
@@ -41,10 +45,10 @@ export function usePacks(): {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadToken]);
 
   const addPack = useCallback((pack: Pack) => {
-    setPacks((current) => {
+    setImportedPacks((current) => {
       if (current.some((existing) => existing.id === pack.id)) {
         return current.map((existing) => (existing.id === pack.id ? pack : existing));
       }
@@ -52,5 +56,17 @@ export function usePacks(): {
     });
   }, []);
 
-  return { packs, loading, error, addPack };
+  const retry = useCallback(() => {
+    setError(null);
+    setLoading(true);
+    setReloadToken((token) => token + 1);
+  }, []);
+
+  const packs = useMemo(() => {
+    const byId = new Map(loadedPacks.map((pack) => [pack.id, pack]));
+    for (const pack of importedPacks) byId.set(pack.id, pack);
+    return Array.from(byId.values());
+  }, [loadedPacks, importedPacks]);
+
+  return { packs, loading, error, addPack, retry };
 }
