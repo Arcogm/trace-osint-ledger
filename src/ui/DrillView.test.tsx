@@ -73,7 +73,15 @@ describe('DrillView', () => {
       .mockReturnValueOnce(retryLoad.promise);
 
     await act(async () => {
-      root.render(<DrillView packs={[]} onBack={() => {}} />);
+      root.render(
+        <DrillView
+          packs={[]}
+          packsLoading={false}
+          packsError={null}
+          onRetryPacks={() => {}}
+          onBack={() => {}}
+        />,
+      );
     });
 
     expect(listSubjects).toHaveBeenCalledTimes(1);
@@ -102,6 +110,55 @@ describe('DrillView', () => {
 
     await act(async () => {
       retryLoad.resolve([]);
+    });
+
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(container.textContent).toContain('Nothing due. The training deck is clear, Agent.');
+  });
+
+  it('shows the pack load error and recovers when Retry is clicked', async () => {
+    vi.mocked(listAttempts).mockResolvedValue([]);
+    vi.mocked(listDrillStates).mockResolvedValue([]);
+    vi.mocked(listSubjects).mockResolvedValue([]);
+    const onRetryPacks = vi.fn();
+
+    await act(async () => {
+      root.render(
+        <DrillView
+          packs={[]}
+          packsLoading={false}
+          packsError="failed to load /packs/index.json (503)"
+          onRetryPacks={onRetryPacks}
+          onBack={() => {}}
+        />,
+      );
+    });
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      'failed to load /packs/index.json (503)',
+    );
+    expect(container.textContent).not.toContain('Nothing due.');
+    const retryButton = Array.from(container.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Retry',
+    );
+    expect(retryButton).toBeDefined();
+
+    await act(async () => {
+      retryButton?.click();
+    });
+
+    expect(onRetryPacks).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      root.render(
+        <DrillView
+          packs={[]}
+          packsLoading={false}
+          packsError={null}
+          onRetryPacks={onRetryPacks}
+          onBack={() => {}}
+        />,
+      );
     });
 
     expect(container.querySelector('[role="alert"]')).toBeNull();

@@ -157,7 +157,13 @@ export default function App() {
           onOpen={(subjectId) => setView({ kind: 'dossier', subjectId })}
         />
       ) : view.kind === 'drills' ? (
-        <DrillView packs={packs} onBack={() => setView({ kind: 'list' })} />
+        <DrillView
+          packs={packs}
+          packsLoading={packsLoading}
+          packsError={packsError}
+          onRetryPacks={retry}
+          onBack={() => setView({ kind: 'list' })}
+        />
       ) : view.kind === 'redteam' ? (
         <RedTeamView
           packs={packs}

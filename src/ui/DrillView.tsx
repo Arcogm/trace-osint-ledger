@@ -12,9 +12,15 @@ import type { DrillResult, DrillState } from '../domain/types';
 
 export default function DrillView({
   packs,
+  packsLoading,
+  packsError,
+  onRetryPacks,
   onBack,
 }: {
   packs: Pack[];
+  packsLoading: boolean;
+  packsError: string | null;
+  onRetryPacks: () => void;
   onBack: () => void;
 }) {
   const [due, setDue] = useState<DrillCard[]>([]);
@@ -117,6 +123,16 @@ export default function DrillView({
         <h2>Drills</h2>
         <p className="dossier-meta">Retention protocol // Memory drills // Eyes only</p>
       </div>
+      {packsError ? (
+        <>
+          <p className="error" role="alert">
+            {packsError}
+          </p>
+          <button type="button" onClick={onRetryPacks}>
+            Retry
+          </button>
+        </>
+      ) : null}
       {loadError ? (
         <>
           <p className="error" role="alert">
@@ -140,7 +156,11 @@ export default function DrillView({
       {loading ? (
         <p className="muted">Loading drills…</p>
       ) : due.length === 0 ? (
-        loadError ? null : <p className="muted">Nothing due. The training deck is clear, Agent.</p>
+        loadError || packsError ? null : packsLoading ? (
+          <p className="muted">Loading packs…</p>
+        ) : (
+          <p className="muted">Nothing due. The training deck is clear, Agent.</p>
+        )
       ) : (
         <div className="drill-list">
           {due.map((card) => (
