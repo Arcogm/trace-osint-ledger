@@ -58,12 +58,12 @@ A cliché spy-dossier theme: dark briefing-room backdrop, aged-paper case-file p
 
 - Vite 7, React 19, TypeScript (strict)
 - Dexie 4 over IndexedDB for local persistence (schema version 2)
-- Vitest 3 with `fake-indexeddb` for pure-domain unit tests and `jsdom` for React component tests
+- Vitest 3 with `fake-indexeddb` for domain and database unit tests and `jsdom` for React component tests
 - Runtime dependencies limited to `react`, `react-dom`, and `dexie`
 
 ## Getting started
 
-Requires Node.js and npm. From the project root:
+Requires Node.js `^20.19.0` or `>=22.12.0` (Vite 7's minimum) and npm. From the project root:
 
 ```bash
 npm install
@@ -71,6 +71,8 @@ npm run dev
 ```
 
 Open the URL Vite prints (default `http://localhost:5173`).
+
+`.npmrc` pins npm's cache to `.cache/npm` inside the project, so installs stay self-contained.
 
 | Script | Purpose |
 | --- | --- |
@@ -99,6 +101,7 @@ src/ui/           thin React views: subjects, dossier (with assisted-capture rev
 src/test/         Vitest setup and minimal ambient declarations
 public/           favicon.svg — reticle favicon for the spy-dossier shell
 public/packs/     bundled red-team packs, manifest, and pack-format docs
+briefs/           sample exported Markdown briefs from trial runs
 docs/             design spec, capture format and agent docs, and implementation plans
 ```
 
